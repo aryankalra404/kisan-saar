@@ -19,9 +19,12 @@ from app.safety import flags
 
 DATA, VEC, CACHE = Path("data"), Path("vectors"), Path("cache")
 TOP_K = 40
-GROUP_TAU = 0.82  # answers closer than this are "the same advice"
-MIN_SIM = 0.45  # below this, there is no close match
-TREND_THETA = 0.62  # radar: a call counts as "about this problem" above this similarity
+# Param 2 similarities sit in a narrow band (random pairs ~0.6, close matches ~0.75-0.85), so
+# cut-offs are relative to the best match. Tuned by hand on the example questions.
+GROUP_TAU = 0.87  # two matched calls closer than this give "the same advice"
+GROUP_WINDOW = 0.06  # only matches within this of the best match are grouped
+MIN_SIM = 0.65  # best match below this: "no close match"
+TREND_WINDOW, TREND_FLOOR = 0.05, 0.68  # radar: calls within 0.05 of the best match (and above 0.68)
 
 
 DEVANAGARI = {"Hindi", "Marathi", "Konkani"}
@@ -120,7 +123,8 @@ class Engine:
             return {"query_lang": qlang, "target_lang": target, "groups": [], "matches": [],
                     "no_match": True, "model_calls": model_calls, "trend": self._trend(sims)}
 
-        groups = self._group(idx, sims_f, target)
+        close = idx[sims_f[idx] >= sims_f[idx[0]] - GROUP_WINDOW]
+        groups = self._group(close, sims_f, target)
         matches = [self._row(i, sims_f[i]) for i in idx[:12]]
         return {"query_lang": qlang, "target_lang": target, "groups": groups[:3], "matches": matches,
                 "no_match": False, "model_calls": model_calls, "trend": self._trend(sims)}
@@ -153,7 +157,8 @@ class Engine:
                 "states": rows["state"].value_counts().head(3).index.tolist(),
                 "languages": rows["lang"].value_counts().to_dict(),
                 "in_target_lang": any(same_lang(lang, target) for lang in rows["lang"]),
-                "score": float(sims[idx[members]].mean()) * np.log1p(weight),
+                # Relevance first, then agreement: a group 0.02 below the best match counts ~half as much.
+                "score": float(np.log1p(weight) * np.exp(35 * (sims[idx[members]].max() - sims[idx[0]]))),
             })
         out.sort(key=lambda g: -g["score"])
         return out
@@ -167,7 +172,7 @@ class Engine:
 
     # ---- Radar ------------------------------------------------------------------------------
     def _trend(self, sims: np.ndarray) -> dict:
-        hit = sims >= TREND_THETA
+        hit = sims >= max(float(sims.max()) - TREND_WINDOW, TREND_FLOOR)
         n = int(hit.sum())
         if n == 0:
             return {"matches": 0, "by_state": [], "by_year": []}
