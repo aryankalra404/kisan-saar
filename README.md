@@ -2,11 +2,11 @@
 
 **Ask a farming question in any Indian language and get the advice most Kisan Call Centre experts gave, in your language. Officials can see where and when a pest or disease is showing up.**
 
-**Live demo:** [aryankalra404.github.io/kisan-saar](https://aryankalra404.github.io/kisan-saar/) · **Only AI model:** Param 2 Embedding (BharatGen) · **Languages tested:** Hindi, Punjabi, Marathi, Gujarati, Tamil, Telugu, Bengali, romanised Hindi, English
+**Live demo:** [kisan-saar.vercel.app](https://kisan-saar.vercel.app) (mirror: [aryankalra404.github.io/kisan-saar](https://aryankalra404.github.io/kisan-saar/)) · **Only AI model:** Param 2 Embedding (BharatGen) · **Languages tested:** Hindi, Punjabi, Marathi, Gujarati, Tamil, Telugu, Bengali, romanised Hindi, English
 
 ![A Marathi question about pink bollworm in cotton, answered in Marathi: 60 past KCC answers gave this advice](docs/screenshot-ask.png)
 
-> **About the hosted demo.** The event API key is private and stops working after the event, so the hosted demo (GitHub Pages) serves answers precomputed with the same engine for 100+ questions in 9 languages, and suggests the closest one when you type something new. Every result is exactly what the live app returns. To ask *any* question, run the app locally with a Param 2 key ([Run it](#run-it)). Shareable links work too, e.g. [a Marathi question](https://aryankalra404.github.io/kisan-saar/?q=%E0%A4%95%E0%A4%BE%E0%A4%AA%E0%A4%B8%E0%A4%BE%E0%A4%B5%E0%A4%B0%20%E0%A4%97%E0%A5%81%E0%A4%B2%E0%A4%BE%E0%A4%AC%E0%A5%80%20%E0%A4%AC%E0%A5%8B%E0%A4%82%E0%A4%A1%E0%A4%85%E0%A4%B3%E0%A5%80%20%E0%A4%A8%E0%A4%BF%E0%A4%AF%E0%A4%82%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A4%A3).
+> **About the hosted demo.** The event API key is private and stops working after the event, so the hosted demo is a static site that serves answers precomputed with the same engine for **341 questions in 9 languages** (the examples plus 150 of the most frequent real KCC questions), and suggests the closest ones when you type something new. Every result is exactly what the live app returns. To ask *any* question, run the app locally with a Param 2 key ([Run it](#run-it)): same interface, one live Param 2 call per question. Shareable links work too, e.g. [a Marathi question](https://kisan-saar.vercel.app/?q=%E0%A4%95%E0%A4%BE%E0%A4%AA%E0%A4%B8%E0%A4%BE%E0%A4%B5%E0%A4%B0%20%E0%A4%97%E0%A5%81%E0%A4%B2%E0%A4%BE%E0%A4%AC%E0%A5%80%20%E0%A4%AC%E0%A5%8B%E0%A4%82%E0%A4%A1%E0%A4%85%E0%A4%B3%E0%A5%80%20%E0%A4%A8%E0%A4%BF%E0%A4%AF%E0%A4%82%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A4%A3).
 
 ## The problem
 
@@ -20,7 +20,7 @@ That log is a huge bank of expert answers and a record of which problems hit whi
 |---|---|---|
 | **🌾 Ask** | Farmers | Type a question in any language or script, including Hindi in English letters. KisanSaar finds the closest past KCC calls, groups the expert answers that say the same thing, and shows **the advice most of them gave**, in your language where one exists, with how many past answers agree. |
 | **🎧 Advisor mode** | KCC advisors | Type the farmer's question in English and pick their state. Get the consensus answer in that state's language, ready to copy. This is how KCC advisors already work. |
-| **📡 Problem radar** | Agriculture officials, KVKs | Describe a pest or disease in any language. See which states and years farmers called about it, as a share of all calls, with unusual years flagged. One click shows what experts advised for it. |
+| **📡 Problem radar** | Agriculture officials, KVKs | Describe a pest or disease in any language. See **a map of India** and a year chart of where and when farmers called about it, as a share of each state's and year's calls, with unusual years flagged. One click shows what experts advised for it. |
 
 ![Problem radar for fall armyworm, typed in Hindi: first asked about in 2019, calls by year and by state](docs/screenshot-radar.png)
 
@@ -48,6 +48,8 @@ flowchart LR
 6. **Offline.** Every example and test question vector is cached in `cache/queries.npz`, so the demo keeps working for those questions even without the API.
 
 Everything after the embedding is plain code: numpy cosine similarity, greedy grouping, counting, z-scores and Unicode ranges.
+
+**Stack.** Python (FastAPI, NumPy, pandas) for the engine and API; **Next.js + TypeScript + Tailwind** for the web app, exported as a static site. The same frontend runs two ways: served by the Python server it calls `/api/*` and answers anything live; deployed on Vercel or GitHub Pages it reads the precomputed answers in `web/public/data/` (looked up by an FNV-1a hash of the question, identical in Python and TypeScript). The India map is drawn from DataMeet state boundaries, projected to SVG paths once at build time.
 
 ## Model calls
 
@@ -78,6 +80,8 @@ All numbers come from [`evaluation/run_eval.py`](evaluation/run_eval.py) on the 
 **Hand-written questions, by language (E2, Hit@5):** Hindi **1.00** (BM25 0.50) · Gujarati **0.83** (0.67) · Punjabi **0.83** (0.67) · English 0.83 (0.83) · Marathi 0.67 (0.67) · Tamil 0.67 (**0.83**) · Bengali **0.33** (0.17) · Telugu 0.17 (**0.33**) · romanised Hindi 0.00 (**0.17**).
 
 **System (E4):** 1 model call per new question, 0 when cached. Ask takes **17 ms** (p50) after the query vector is known, and ~4.8 s with one live API call. Vectors: 2048 dimensions.
+
+**Tried and rejected: hybrid Param 2 + BM25.** Adding a small BM25 score to the Param 2 similarity moved E1a Hit@5 from 0.740 to 0.742 (weight 0.05, MRR went down) and E1b from 0.476 to 0.491 (weight 0.1). Too small to justify a second index and a 73-second BM25 build, so KisanSaar ranks by Param 2 alone. BM25 stays as the baseline ([`src/app/bm25.py`](src/app/bm25.py)).
 
 **Radar sanity check (E6):** fall armyworm, which reached India in 2018, first shows up in the calls in **2019** (asked in Hindi or English) and rises every year after. PM-KISAN, launched in February 2019, first shows up in **2019**. The radar dates real events correctly, but at this sample size its "unusual year" flags are noisy.
 
@@ -114,22 +118,26 @@ python -m pipeline.build_corpus   # pick the 91k-row index and 2,000 held-out ro
 python -m pipeline.embed_corpus   # Param 2 embeddings (resumable)
 python -m pipeline.finalize       # build the served index, cache example queries
 
-# 2. App
+# 2. App: build the web frontend once (Node 20+), then start the server
+(cd web && npm ci && npm run build)
 uvicorn app.main:app --port 7860  # open http://localhost:7860 (any question, live)
-python -m pipeline.export_static  # optional: rebuild the hosted static demo into site/
+
+# Optional: refresh the hosted demo's precomputed answers, then deploy web/ (e.g. `npx vercel --prod`)
+python -m pipeline.export_static  # writes web/public/data/
 
 # 3. Evaluation
 python -m evaluation.run_eval     # writes evaluation/RESULTS.md
 ```
 
-Or with Docker, after step 1: `docker build -t kisan-saar . && docker run -p 7860:7860 --env-file .env kisan-saar`.
+Or with Docker, after step 1: `docker build -t kisan-saar . && docker run -p 7860:7860 --env-file .env kisan-saar` (the image builds the frontend too).
 
 ## Repo
 
 ```
-src/app/        search engine, Param 2 client, safety flag, language rules, web server
-src/pipeline/   clean -> build_corpus -> embed_corpus -> finalize
-src/web/        the single-page app and its example questions
+src/app/        search engine, Param 2 client, safety flag, language rules, BM25 baseline, API server
+src/pipeline/   clean -> build_corpus -> embed_corpus -> finalize -> export_static
+web/            Next.js + Tailwind frontend; web/public/data holds the hosted demo's precomputed answers and map
+src/web/        example questions (and the original no-build single-page app, used if web/ isn't built)
 evaluation/     test questions, evaluation script, results and per-question outputs
 docs/           model-call registry and evaluation method
 ```
@@ -150,7 +158,8 @@ docs/           model-call registry and evaluation method
 - **Kisan Call Centre transcripts**, Ministry of Agriculture & Farmers Welfare, Government of India, published on [data.gov.in](https://data.gov.in) and AIKosh. We used the Hugging Face copy [`Omegaindebt/Kisan_Call_Centre_Transcripts`](https://huggingface.co/datasets/Omegaindebt/Kisan_Call_Centre_Transcripts) (1M rows, 2009–2024). Thanks to the uploader.
 - **Banned and restricted pesticides:** Government of India orders listed by DPPQS / CIB&RC, [ppqs.gov.in](https://ppqs.gov.in).
 - **[Param 2 Embedding](https://huggingface.co/bharatgenai/Param2-Embedding-1.4B)** by BharatGen.
-- Libraries: FastAPI, Uvicorn, NumPy, pandas, PyArrow, SciPy, httpx, python-dotenv.
+- **India state boundaries:** [DataMeet](https://github.com/datameet/maps) (CC BY 4.0).
+- Libraries: FastAPI, Uvicorn, NumPy, pandas, PyArrow, SciPy, httpx, python-dotenv; Next.js, React, Tailwind CSS, d3-geo.
 - Built with help from AI coding tools (Claude). The product itself runs no model other than Param 2 Embedding.
 
 **Team:** Aryan Kalra, Aashman Biyani.

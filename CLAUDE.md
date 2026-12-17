@@ -13,6 +13,6 @@ Do what's best for the project at each stage, and change these when something be
 
 - **Stack:** Python + FastAPI, numpy/FAISS cosine search, one HTML/JS + Tailwind page, Hugging Face Spaces.
 - **Features:** Ask (consensus answers in the user's language) and Radar (problem watch) come first. Then safety flag, glass box, advisor mode, emerging issues, recency. See PLAN §3.
-- **Layout:** `src/app/` (server, search, Param 2 client), `src/pipeline/`, `src/web/`, `evaluation/`. Run with `PYTHONPATH=src`. `data/`, `vectors/` and `cache/` are git-ignored.
+- **Layout:** `src/app/` (server, search, Param 2 client), `src/pipeline/`, `src/web/` (examples), `web/` (Next.js frontend, deployed to Vercel and GitHub Pages), `evaluation/`. Run with `PYTHONPATH=src`. `data/`, `vectors/` and `cache/` are git-ignored.
 - Keep API jobs batched, resumable and retried. Cache query vectors for every example, demo and test query, so the demo works without the API.
 - Don't cut the evaluation or the README. Fill the tables in [docs/EVALUATION.md](docs/EVALUATION.md) only with real script output.
