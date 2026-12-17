@@ -1,40 +1,48 @@
 {
   "ask": [
     {
-      "lang": "Punjabi",
-      "q": "ਕਣਕ ਦੇ ਪੱਤੇ ਪੀਲੇ ਪੈ ਰਹੇ ਹਨ"
+      "lang": "Marathi",
+      "q": "कापसावर गुलाबी बोंडअळी नियंत्रण"
     },
     {
       "lang": "Hindi",
       "q": "गेहूं में पीला रतुआ रोग का इलाज"
     },
     {
-      "lang": "Hinglish",
-      "q": "dhan me tana chedak keet ka upay"
-    },
-    {
-      "lang": "Marathi",
-      "q": "कापसावर गुलाबी बोंडअळी नियंत्रण"
-    },
-    {
       "lang": "Gujarati",
-      "q": "મગફળીમાં સફેદ ઘૈણ નિયંત્રણ"
+      "q": "કપાસમાં ગુલાબી ઇયળ"
     },
     {
       "lang": "Tamil",
       "q": "நெல் பயிரில் இலை சுருட்டு புழு கட்டுப்பாடு"
     },
     {
-      "lang": "Telugu",
-      "q": "మిరపలో తామర పురుగు నివారణ"
+      "lang": "Hindi",
+      "q": "सरसों में माहू कीट लग गया है क्या करें"
     },
     {
       "lang": "Bengali",
       "q": "আলুর নাবি ধসা রোগ দমন"
     },
     {
+      "lang": "Marathi",
+      "q": "सोयाबीनवर पिवळा मोझॅक रोग"
+    },
+    {
+      "lang": "Gujarati",
+      "q": "ઘઉંમાં ખાતર ની માત્રા"
+    },
+    {
+      "lang": "Punjabi",
+      "q": "ਨਰਮੇ ਤੇ ਚਿੱਟੀ ਮੱਖੀ ਦਾ ਹਮਲਾ"
+    },
+    {
+      "lang": "Tamil",
+      "q": "உளுந்து பயிரில் மஞ்சள் தேமல் நோய்"
+    },
+    {
       "lang": "English",
-      "q": "fertilizer dose for mustard"
+      "q": "how to control thrips in chilli"
     },
     {
       "lang": "Hindi",
