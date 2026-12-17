@@ -118,7 +118,7 @@ async function getStatic<T>(meta: Meta, kind: "ask" | "radar", q: string, state 
   return {
     error: "offline",
     message:
-      "This hosted demo answers questions we embedded with Param 2 during the event. Run KisanSaar locally with an API key to ask anything.",
+      "The hosted demo has answers ready for the questions we embedded with Param 2. For a brand-new question, run KisanSaar yourself: it runs Param 2 from its open weights, no API key needed (see the README).",
     near: nearest(meta, q, kind === "radar" ? ["radar"] : ["ask", "common", "radar"]),
   };
 }

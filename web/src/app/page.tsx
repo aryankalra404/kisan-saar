@@ -256,9 +256,9 @@ export default function Home() {
                   <p className="mb-5 flex gap-2 rounded-xl border border-sun-500/30 bg-sun-100 px-4 py-2.5 text-[13px] text-sun-700">
                     <span aria-hidden>ℹ️</span>
                     <span>
-                      Hosted demo: answers were computed with Param 2 for {meta.cached?.length ?? 0} questions in 9
-                      languages during the event. Type your own and we suggest the closest. Run it locally to ask
-                      anything live.
+                      Hosted demo: answers are ready for {(meta.cached?.length ?? 0).toLocaleString("en-IN")} real
+                      farmer questions in 9 languages, computed with Param 2. Type your own and we suggest the
+                      closest. Run it yourself to ask anything: no API key needed.
                     </span>
                   </p>
                 )}
