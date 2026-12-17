@@ -12,11 +12,13 @@
   --color-soil-50: #faf8f3;
   --color-soil-100: #f3efe4;
   --color-soil-200: #e6dfcd;
-  --color-soil-500: #9c8a62;
+  --color-soil-500: #75674a;
+  --color-ink: #17251a;
+  --color-leaf-950: #0f2114;
   --color-sun-100: #fbefd5;
   --color-sun-500: #d9961c;
   --color-sun-700: #92600a;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Devanagari",
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Devanagari",
     "Noto Sans Gurmukhi", "Noto Sans Gujarati", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Bengali",
     sans-serif;
 }
@@ -27,6 +29,7 @@ html {
 
 body {
   background: var(--color-soil-50);
+  font-feature-settings: "cv11", "ss01";
   color: #1c2a1e;
 }
 
@@ -68,4 +71,9 @@ body {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Let grid items shrink below their content width (long single-line text would otherwise widen the page on phones). */
+.grid > * {
+  min-width: 0;
 }
