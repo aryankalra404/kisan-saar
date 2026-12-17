@@ -91,11 +91,15 @@ All numbers come from [`evaluation/run_eval.py`](evaluation/run_eval.py) on the 
 | **E1b** · 1,428 held-out calls | Farmer-language answer as the query (cross-lingual) | 0.419 | **0.476** | 0.307 | **0.358** |
 | **E2** · 54 hand-written questions, 9 languages | Crop **and** problem both in the top 5 | 0.537 | **0.593** | 0.423 | **0.464** |
 
+**How often the answer shown is right (E3).** The tests above check whether the right crop and problem were found. E3 checks what a farmer actually reads: for each of the 54 hand-written questions we read the top answer KisanSaar shows and graded it **correct** (right crop and problem, usable advice), **partly right** (right area but incomplete or not specific) or **wrong**. Result: **29 correct (54%), 12 partly right (22%), 13 wrong (24%)**, so about **3 in 4 answers are useful**. By language, correct / partly right / wrong: Hindi 6/0/0 · English 5/1/0 · Tamil 4/1/1 · Gujarati 3/2/1 · Punjabi 3/1/2 · Marathi 2/3/1 · Bengali 2/2/2 · Telugu 2/1/3 · romanised Hindi 2/1/3. Every grade and its reason: [evaluation/answer_grades.csv](evaluation/answer_grades.csv). Grading was done by reading each answer against standard crop-protection advice (drafted with an AI coding assistant; no model is used in the product), so it is a judgement, not ground truth: check any row yourself.
+
+**Cleaning the index without a model.** Some calls kept matching unrelated questions. We counted how often each call lands in the top 10 across 5,599 questions; the worst "hubs" were non-answers ("Given necessary information", 76 times) and a Gujarati "thank you for calling" line copied onto 767 calls. Text rules in [`src/app/search.py`](src/app/search.py) (`answer_is_empty`) now hide 4,255 such calls (4.7%): non-answers, answers that only repeat the question, text lost to "?????" in the source data, and boilerplate copied across 10+ crops. Hit@5 and MRR above are unchanged by this, so it removes junk without losing matches.
+
 **Cross-lingual, by language (E1b, Hit@5):** Marathi **0.52** vs 0.35 · Hindi **0.53** vs 0.41 · Punjabi **0.54** vs 0.43 · Gujarati **0.40** vs 0.33 · Tamil **0.61** vs 0.57 · Telugu 0.46 vs **0.50** · Bengali 0.31 vs **0.35** (Param 2 vs BM25).
 
 **Hand-written questions, by language (E2, Hit@5):** Hindi **1.00** (BM25 0.50) · Gujarati **0.83** (0.67) · Punjabi **0.83** (0.67) · English 0.83 (0.83) · Marathi 0.67 (0.67) · Tamil 0.67 (**0.83**) · Bengali **0.33** (0.17) · Telugu 0.17 (**0.33**) · romanised Hindi 0.00 (**0.17**).
 
-**System (E4):** 1 model call per new question, 0 when cached. Ask takes **17 ms** (p50) after the query vector is known, and ~4.8 s with one live API call. Vectors: 2048 dimensions.
+**System (E4):** 1 model call per new question, 0 when cached. Ask takes about **20 ms** (p50) after the query vector is known. The Param 2 call itself took ~4.8 s through the event API, and 0.3–0.6 s running the open weights on a laptop CPU (after a one-time ~10 s model load). Vectors: 2048 dimensions.
 
 **Tried and rejected: hybrid Param 2 + BM25.** Adding a small BM25 score to the Param 2 similarity moved E1a Hit@5 from 0.740 to 0.742 (weight 0.05, MRR went down) and E1b from 0.476 to 0.491 (weight 0.1). Too small to justify a second index and a 73-second BM25 build, so KisanSaar ranks by Param 2 alone. BM25 stays as the baseline ([`src/app/bm25.py`](src/app/bm25.py)).
 

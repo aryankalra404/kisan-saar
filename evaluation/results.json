@@ -309,11 +309,13 @@
     }
   },
   "e4": {
-    "ask_ms_p50_cached": 17,
-    "ask_ms_p95_cached": 23,
+    "ask_ms_p50_cached": 21,
+    "ask_ms_p95_cached": 29,
     "model_calls_per_request": "1 (0 if cached)",
     "vector_dim": 2048,
-    "ask_ms_live_one_call": 4771
+    "ask_ms_live_one_call_api": 4771,
+    "ask_ms_live_one_call_local_first": 11446,
+    "param2_s_per_query_local_cpu_warm": 0.565
   },
   "e6": [
     {
@@ -322,7 +324,7 @@
       "known_start": 2018,
       "first_year_in_calls": 2019,
       "calls_by_year": {
-        "2019": 7,
+        "2019": 5,
         "2020": 8,
         "2021": 10,
         "2022": 12,
@@ -338,7 +340,7 @@
       "known_start": 2018,
       "first_year_in_calls": 2019,
       "calls_by_year": {
-        "2019": 7,
+        "2019": 5,
         "2020": 7,
         "2021": 7,
         "2022": 11,
@@ -358,7 +360,7 @@
         "2020": 24,
         "2021": 38,
         "2022": 55,
-        "2023": 34
+        "2023": 33
       },
       "flagged_years": []
     }

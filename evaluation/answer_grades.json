@@ -1,0 +1,55 @@
+{
+ "n": 54,
+ "correct": 29,
+ "partly_right": 12,
+ "wrong": 13,
+ "useful_pct": 76,
+ "correct_pct": 54,
+ "by_style": {
+  "Hindi": {
+   "correct": 6,
+   "partly_right": 0,
+   "wrong": 0
+  },
+  "Punjabi": {
+   "correct": 3,
+   "partly_right": 1,
+   "wrong": 2
+  },
+  "Marathi": {
+   "correct": 2,
+   "partly_right": 3,
+   "wrong": 1
+  },
+  "Gujarati": {
+   "correct": 3,
+   "partly_right": 2,
+   "wrong": 1
+  },
+  "Tamil": {
+   "correct": 4,
+   "partly_right": 1,
+   "wrong": 1
+  },
+  "Telugu": {
+   "correct": 2,
+   "partly_right": 1,
+   "wrong": 3
+  },
+  "Bengali": {
+   "correct": 2,
+   "partly_right": 2,
+   "wrong": 2
+  },
+  "Romanised Hindi": {
+   "correct": 2,
+   "partly_right": 1,
+   "wrong": 3
+  },
+  "English": {
+   "correct": 5,
+   "partly_right": 1,
+   "wrong": 0
+  }
+ }
+}

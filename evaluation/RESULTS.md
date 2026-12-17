@@ -61,16 +61,18 @@ Per-question outputs: [e2_outputs.csv](e2_outputs.csv).
 
 | Metric | Value |
 |---|---|
-| ask_ms_p50_cached | 17 |
-| ask_ms_p95_cached | 23 |
+| ask_ms_p50_cached | 21 |
+| ask_ms_p95_cached | 29 |
 | model_calls_per_request | 1 (0 if cached) |
 | vector_dim | 2048 |
-| ask_ms_live_one_call | 4771 |
+| ask_ms_live_one_call_api (event API, measured 17 Dec) | 4771 |
+| ask_ms_live_one_call_local_first (open weights, includes the one-time model load) | 11446 |
+| param2_s_per_query_local_cpu_warm (open weights, laptop CPU, evaluation/local_check.json) | 0.565 |
 
 ## E6. Radar sanity check (first year a problem appears in the calls, 2 or more calls)
 
 | Event | Query | Known start | First year in calls | Calls by year | Flagged years |
 |---|---|---|---|---|---|
-| Fall armyworm reached India in 2018 (first reported in Karnataka) | मक्के में फॉल आर्मीवर्म | 2018 | 2019 | 2019: 7, 2020: 8, 2021: 10, 2022: 12, 2023: 21 | 2023 |
-| Fall armyworm, English query | fall armyworm in maize | 2018 | 2019 | 2019: 7, 2020: 7, 2021: 7, 2022: 11, 2023: 15 | 2023 |
-| PM-KISAN scheme launched in February 2019 | पीएम किसान योजना की किस्त | 2019 | 2019 | 2019: 8, 2020: 24, 2021: 38, 2022: 55, 2023: 34 | none |
+| Fall armyworm reached India in 2018 (first reported in Karnataka) | मक्के में फॉल आर्मीवर्म | 2018 | 2019 | 2019: 5, 2020: 8, 2021: 10, 2022: 12, 2023: 21 | 2023 |
+| Fall armyworm, English query | fall armyworm in maize | 2018 | 2019 | 2019: 5, 2020: 7, 2021: 7, 2022: 11, 2023: 15 | 2023 |
+| PM-KISAN scheme launched in February 2019 | पीएम किसान योजना की किस्त | 2019 | 2019 | 2019: 8, 2020: 24, 2021: 38, 2022: 55, 2023: 33 | none |
