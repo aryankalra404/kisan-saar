@@ -2,6 +2,8 @@
 
 **KisanSaar turns India's farmer helpline into an answer engine for every language and an early-warning radar for crop and livestock outbreaks.** (*saar* = the essence)
 
+> **Built.** What shipped, how to run it and the results are in [README.md](README.md). This plan is kept for the design reasoning.
+
 This is the living plan. It holds the current best defaults, not fixed rules: if something better comes up, change it here. Hard rules are only the ones in [CLAUDE.md](CLAUDE.md). Summary: [README.md](README.md). Registries: [docs/MODEL_CALLS.md](docs/MODEL_CALLS.md), [docs/EVALUATION.md](docs/EVALUATION.md).
 
 ---
