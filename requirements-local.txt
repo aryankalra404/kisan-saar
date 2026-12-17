@@ -1,0 +1,6 @@
+# Run Param 2 locally from its open weights (no API key): PARAM2_BACKEND=local
+-r requirements.txt
+torch>=2.4
+transformers>=4.57
+huggingface_hub>=0.34
+safetensors
