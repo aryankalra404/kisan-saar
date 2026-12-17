@@ -154,6 +154,23 @@ def main() -> None:
     res["e4"]["ask_ms_live_one_call"] = round(1000 * (time.perf_counter() - s))
     print("e4", res["e4"])
 
+    # E6: radar sanity check on two dated, real-world events.
+    events = [
+        ("Fall armyworm reached India in 2018 (first reported in Karnataka)", "मक्के में फॉल आर्मीवर्म", 2018),
+        ("Fall armyworm, English query", "fall armyworm in maize", 2018),
+        ("PM-KISAN scheme launched in February 2019", "पीएम किसान योजना की किस्त", 2019),
+    ]
+    eng.cache.warm([q for _, q, _ in events])
+    eng.cache.save()
+    res["e6"] = []
+    for label, q, year in events:
+        t = eng.radar(q)
+        first = next((y["year"] for y in t["by_year"] if y["calls"] >= 2), None)
+        res["e6"].append({"event": label, "query": q, "known_start": year, "first_year_in_calls": first,
+                          "calls_by_year": {y["year"]: y["calls"] for y in t["by_year"]},
+                          "flagged_years": [y["year"] for y in t["by_year"] if y.get("spike")]})
+    print("e6", res["e6"])
+
     (OUT / "results.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))
     write_md(res)
 
@@ -192,6 +209,14 @@ def write_md(r: dict) -> None:
         "| Metric | Value |",
         "|---|---|",
         *[f"| {k} | {v} |" for k, v in r["e4"].items()],
+        "",
+        "## E6. Radar sanity check (first year a problem appears in the calls, 2 or more calls)",
+        "",
+        "| Event | Query | Known start | First year in calls | Calls by year | Flagged years |",
+        "|---|---|---|---|---|---|",
+        *[f"| {e['event']} | {e['query']} | {e['known_start']} | {e['first_year_in_calls']} | "
+          f"{', '.join(f'{y}: {c}' for y, c in e['calls_by_year'].items())} | {', '.join(map(str, e['flagged_years'])) or 'none'} |"
+          for e in r["e6"]],
     ]
     (OUT / "RESULTS.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 

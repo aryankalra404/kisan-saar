@@ -1,21 +1,66 @@
 {
   "ask": [
-    {"lang": "Punjabi", "q": "ਕਣਕ ਦੇ ਪੱਤੇ ਪੀਲੇ ਪੈ ਰਹੇ ਹਨ"},
-    {"lang": "Hindi", "q": "गेहूं में पीला रतुआ रोग का इलाज"},
-    {"lang": "Hinglish", "q": "dhan me tana chedak keet ka upay"},
-    {"lang": "Marathi", "q": "कापसावर गुलाबी बोंडअळी नियंत्रण"},
-    {"lang": "Gujarati", "q": "મગફળીમાં સફેદ ઘૈણ નિયંત્રણ"},
-    {"lang": "Tamil", "q": "நெல் பயிரில் இலை சுருட்டு புழு கட்டுப்பாடு"},
-    {"lang": "Telugu", "q": "మిరపలో తామర పురుగు నివారణ"},
-    {"lang": "Bengali", "q": "আলুর নাবি ধসা রোগ দমন"},
-    {"lang": "English", "q": "fertilizer dose for mustard"},
-    {"lang": "Hindi", "q": "पीएम किसान की किस्त नहीं आई"}
+    {
+      "lang": "Punjabi",
+      "q": "ਕਣਕ ਦੇ ਪੱਤੇ ਪੀਲੇ ਪੈ ਰਹੇ ਹਨ"
+    },
+    {
+      "lang": "Hindi",
+      "q": "गेहूं में पीला रतुआ रोग का इलाज"
+    },
+    {
+      "lang": "Hinglish",
+      "q": "dhan me tana chedak keet ka upay"
+    },
+    {
+      "lang": "Marathi",
+      "q": "कापसावर गुलाबी बोंडअळी नियंत्रण"
+    },
+    {
+      "lang": "Gujarati",
+      "q": "મગફળીમાં સફેદ ઘૈણ નિયંત્રણ"
+    },
+    {
+      "lang": "Tamil",
+      "q": "நெல் பயிரில் இலை சுருட்டு புழு கட்டுப்பாடு"
+    },
+    {
+      "lang": "Telugu",
+      "q": "మిరపలో తామర పురుగు నివారణ"
+    },
+    {
+      "lang": "Bengali",
+      "q": "আলুর নাবি ধসা রোগ দমন"
+    },
+    {
+      "lang": "English",
+      "q": "fertilizer dose for mustard"
+    },
+    {
+      "lang": "Hindi",
+      "q": "पीएम किसान की किस्त नहीं आई"
+    }
   ],
   "radar": [
-    {"lang": "Hindi", "q": "गाय के शरीर पर गांठें और बुखार"},
-    {"lang": "English", "q": "pink bollworm in cotton"},
-    {"lang": "English", "q": "locust attack on crops"},
-    {"lang": "English", "q": "fall armyworm in maize"},
-    {"lang": "Hindi", "q": "टिड्डी दल का हमला"}
+    {
+      "lang": "Hindi",
+      "q": "मक्के में फॉल आर्मीवर्म"
+    },
+    {
+      "lang": "Hindi",
+      "q": "पीएम किसान योजना की किस्त"
+    },
+    {
+      "lang": "English",
+      "q": "pink bollworm in cotton"
+    },
+    {
+      "lang": "English",
+      "q": "fall armyworm in maize"
+    },
+    {
+      "lang": "English",
+      "q": "white fly attack in cotton"
+    }
   ]
 }
