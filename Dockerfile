@@ -5,7 +5,7 @@ ENV PYTHONPATH=/app/src
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY src src
-COPY data/corpus.parquet data/corpus.parquet
+COPY data/index.parquet data/index.parquet
 COPY vectors/corpus.npy vectors/corpus.npy
 COPY cache cache
 EXPOSE 7860

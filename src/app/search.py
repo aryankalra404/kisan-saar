@@ -76,7 +76,8 @@ class QueryCache:
 
 class Engine:
     def __init__(self) -> None:
-        corpus = pd.read_parquet(DATA / "corpus.parquet")
+        built = (DATA / "index.parquet").exists() and (VEC / "corpus.npy").exists()
+        corpus = pd.read_parquet(DATA / ("index.parquet" if built else "corpus.parquet"))
         shards = sorted((p for p in VEC.glob("shard_[0-9]*.npy") if ".tmp" not in p.name), key=lambda p: int(p.stem.split("_")[1]))
         if (VEC / "corpus.npy").exists():
             vecs = np.load(VEC / "corpus.npy")
