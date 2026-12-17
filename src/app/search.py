@@ -204,7 +204,7 @@ class Engine:
             if len(others) >= 3 and others.std() > 0:
                 y["z"] = round(float((rates[k] - others.mean()) / others.std()), 1)
                 y["spike"] = y["z"] >= 2 and y["calls"] >= 5
-        return {"matches": n, "by_state": states[:12], "by_year": years}
+        return {"matches": n, "by_state": states, "by_year": years}
 
     def radar(self, text: str) -> dict:
         qv, cached = self.cache.get(text)

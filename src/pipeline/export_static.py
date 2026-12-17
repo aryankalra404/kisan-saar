@@ -1,8 +1,8 @@
-"""Export a static demo (GitHub Pages) that answers every cached question.
+"""Export the precomputed answers that the web app (web/, Next.js) serves when no server is running.
 
 The live server needs the Param 2 API for new questions. The static demo precomputes the
 full Ask, Advisor and Radar results for every cached question with the same engine, so it
-works without a server or an API key. Writes site/.
+works without a server or an API key. Writes web/public/data/meta.json and web/public/data/r/.
 
     python -m pipeline.export_static
 """
@@ -16,7 +16,7 @@ from pathlib import Path
 from app import param2
 from app.search import Engine, QueryCache
 
-WEB, SITE = Path("src/web"), Path("site")
+WEB, SITE = Path("src/web"), Path("web/public/data")
 ADVISOR_STATES = ["Punjab", "Gujarat", "Maharashtra", "Tamilnadu", "Telangana", "West Bengal", "Uttar Pradesh"]
 ADVISOR_QUESTIONS = ["yellow rust in wheat", "pink bollworm in cotton", "white fly control in cotton",
                      "stem borer in paddy", "fertilizer dose for mustard", "late blight in potato"]
@@ -40,16 +40,19 @@ def main() -> None:
     eng = Engine()
     ex = json.loads((WEB / "examples.json").read_text(encoding="utf-8"))
     more = json.loads((WEB / "more_questions.json").read_text(encoding="utf-8"))
+    more += json.loads((WEB / "extra_questions.json").read_text(encoding="utf-8"))
+    common = json.loads((WEB / "common_kcc_questions.json").read_text(encoding="utf-8"))
     tests = json.loads(Path("evaluation/test_questions.json").read_text(encoding="utf-8"))
     ask_qs = list(dict.fromkeys([e["q"] for e in ex["ask"] + more] + [t["q"] for t in tests]))
+    common = [q for q in dict.fromkeys(common) if q not in ask_qs]
     radar_qs = [e["q"] for e in ex["radar"]]
 
     if param2.available():
         eng.cache.warm(ask_qs + radar_qs + ADVISOR_QUESTIONS)
         eng.cache.save()
 
-    if SITE.exists():
-        shutil.rmtree(SITE)
+    if (SITE / "r").exists():
+        shutil.rmtree(SITE / "r")
     (SITE / "r").mkdir(parents=True)
     listing = []
 
@@ -62,6 +65,10 @@ def main() -> None:
         for state in [""]:
             put("ask", q, eng.ask(q), state)
         listing.append({"q": q, "kind": "ask"})
+    for q in common:  # real frequent KCC questions: answerable, used for "closest question" suggestions
+        if eng.cache.key(q) in eng.cache.vecs:
+            put("ask", q, eng.ask(q))
+            listing.append({"q": q, "kind": "common"})
     for q in radar_qs:
         put("radar", q, eng.radar(q))
         put("ask", q, eng.ask(q))
@@ -83,8 +90,6 @@ def main() -> None:
         "cached": listing,
     }
     (SITE / "meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
-    shutil.copy(WEB / "index.html", SITE / "index.html")
-    (SITE / ".nojekyll").write_text("")
     n = len(list((SITE / "r").glob("*.json")))
     print(f"site/: {n} precomputed results")
 
