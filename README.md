@@ -65,13 +65,35 @@ Everything after the embedding is plain code: numpy cosine similarity, greedy gr
 
 ## Results
 
-RESULTS_SUMMARY
+All numbers come from [`evaluation/run_eval.py`](evaluation/run_eval.py) on the full 91,231-call index, against **BM25 keyword search** over the same texts.
+
+| Test | What it asks | BM25 Hit@5 | **Param 2 Hit@5** | BM25 MRR@10 | **Param 2 MRR@10** |
+|---|---|---|---|---|---|
+| **E1a** · 1,640 held-out calls | English question → right crop and problem type | 0.646 | **0.740** | 0.515 | **0.623** |
+| **E1b** · 1,428 held-out calls | Farmer-language answer as the query (cross-lingual) | 0.419 | **0.476** | 0.307 | **0.358** |
+| **E2** · 54 hand-written questions, 9 languages | Crop **and** problem both in the top 5 | 0.537 | **0.593** | 0.423 | **0.464** |
+
+**Cross-lingual, by language (E1b, Hit@5):** Marathi **0.52** vs 0.35 · Hindi **0.53** vs 0.41 · Punjabi **0.54** vs 0.43 · Gujarati **0.40** vs 0.33 · Tamil **0.61** vs 0.57 · Telugu 0.46 vs **0.50** · Bengali 0.31 vs **0.35** (Param 2 vs BM25).
+
+**Hand-written questions, by language (E2, Hit@5):** Hindi **1.00** (BM25 0.50) · Gujarati **0.83** (0.67) · Punjabi **0.83** (0.67) · English 0.83 (0.83) · Marathi 0.67 (0.67) · Tamil 0.67 (**0.83**) · Bengali **0.33** (0.17) · Telugu 0.17 (**0.33**) · romanised Hindi 0.00 (**0.17**).
+
+**System (E4):** 1 model call per new question, 0 when cached. Ask takes **17 ms** (p50) after the query vector is known, and ~4.8 s with one live API call. Vectors: 2048 dimensions.
+
+**Radar sanity check (E6):** fall armyworm, which reached India in 2018, first shows up in the calls in **2019** (asked in Hindi or English) and rises every year after. PM-KISAN, launched in February 2019, first shows up in **2019**. The radar dates real events correctly, but at this sample size its "unusual year" flags are noisy.
+
+**What this means.** Param 2 is clearly better than keywords where it matters most: a farmer writing in Hindi, Marathi, Punjabi or Gujarati finds advice logged under an English question that shares no words with theirs (e.g. Marathi *कापसावर गुलाबी बोंडअळी* → "Pink boll worm in cotton", 60 agreeing answers, in Marathi). BM25 can only match when the answer happens to repeat the farmer's words.
+
+**Where it fails (E5), from [e2_outputs.csv](evaluation/e2_outputs.csv):**
+- **Romanised Hindi** ("dhan me tana chedak keet ka upay") matches other romanised calls by sound-alike words (*dhan* → "Dhan bhandaran", rice storage) instead of by meaning. Param 2 handles Hindi in Devanagari far better than Hindi in English letters.
+- **Telugu and Bengali** are weaker than keywords. Pest names like *తామర పురుగు* (thrips) or *মাজরা পোকা* (stem borer) were matched to generic "pest attack" calls. Few Telugu and Bengali answers exist in KCC to anchor them.
+- **Similar-looking problems:** Gujarati *સફેદ ઘૈણ* (white grub) matched "white fly", since both start with "white". Punjabi "wheat leaves turning yellow" matched yellowing in paddy and beans.
+- **Strict labels under-count:** the Bengali potato late-blight question returns the right Bengali answer about late blight, but the logged question says only "disease in potato", so E2 scores it as a miss.
 
 Full tables and the script that produced them: [evaluation/RESULTS.md](evaluation/RESULTS.md) · per-question outputs: [evaluation/e2_outputs.csv](evaluation/e2_outputs.csv) · method: [docs/EVALUATION.md](docs/EVALUATION.md).
 
 ## Languages tested
 
-Hindi, Punjabi, Marathi, Gujarati, Tamil, Telugu, Bengali, romanised Hindi (Hinglish) and English, through both the held-out KCC answers (E1b) and 54 hand-written questions (E2). The index also has answers in Kannada, Odia and Konkani, but too few to test.
+Hindi, Punjabi, Marathi, Gujarati, Tamil, Telugu, Bengali, romanised Hindi (Hinglish) and English, through both the held-out KCC answers (E1b, 7 languages) and 54 hand-written questions (E2, all 9). Strongest: Hindi, Marathi, Punjabi, Gujarati, Tamil. Weakest: Telugu, Bengali, romanised Hindi (see E5 above). The index also has answers in Kannada, Odia and Konkani, but too few to test.
 
 ## Run it
 
