@@ -80,7 +80,10 @@
       <select id="s-ask"><option value="">All states</option></select>
       <span class="muted">Type in any Indian language, in its own script or in English letters.</span>
     </div>
+    <p id="static-note" class="muted hidden" style="margin:10px 0 0">📦 <b>Hosted demo:</b> answers are precomputed for <b id="n-cached"></b>
+      questions (tap any below). Live search for any question runs locally with a Param 2 API key: see the README.</p>
     <div class="chips" id="ex-ask"></div>
+    <details id="more-wrap" class="hidden" style="margin-top:10px"><summary class="muted">More questions</summary><div class="chips" id="ex-more"></div></details>
   </section>
 
   <section id="p-advisor" class="card hidden">
@@ -91,6 +94,7 @@
       <button class="go" type="submit">Find</button>
     </form>
     <div class="row"><select id="s-adv"></select></div>
+    <div class="chips" id="ex-adv"></div>
   </section>
 
   <section id="p-radar" class="card hidden">
@@ -113,6 +117,21 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 const STATE_LANG = { Punjab: "Punjabi", Gujarat: "Gujarati", Tamilnadu: "Tamil", "Andhra Pradesh": "Telugu", Telangana: "Telugu",
   Karnataka: "Kannada", Kerala: "Malayalam", "West Bengal": "Bengali", Odisha: "Odia", Maharashtra: "Marathi" };
 let META = null;
+let STATIC = false;
+const norm = (q) => q.trim().split(/\s+/).join(" ");
+function fnv1a(s) {
+  let h = 0x811c9dc5;
+  for (const b of new TextEncoder().encode(s)) h = Math.imul(h ^ b, 0x01000193) >>> 0;
+  return h.toString(16).padStart(8, "0");
+}
+function grams(s) { const t = " " + s.toLowerCase() + " "; const g = new Set(); for (let i = 0; i < t.length - 2; i++) g.add(t.slice(i, i + 3)); return g; }
+function nearest(q, kind) {
+  // Spelling overlap (character trigrams) between the typed text and the cached questions. Not a model.
+  const a = grams(q);
+  return META.cached.filter((c) => kind === "any" || c.kind === kind)
+    .map((c) => { const b = grams(c.q); let n = 0; for (const x of a) if (b.has(x)) n++; return { q: c.q, s: n / (a.size + b.size - n || 1) }; })
+    .sort((x, y) => y.s - x.s).slice(0, 4).filter((x) => x.s > 0.08).map((x) => x.q);
+}
 
 document.querySelectorAll(".tab").forEach((t) => t.onclick = () => {
   document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === t));
@@ -121,8 +140,18 @@ document.querySelectorAll(".tab").forEach((t) => t.onclick = () => {
 });
 
 async function api(path) {
-  const r = await fetch(path);
-  return r.json();
+  if (!STATIC) { const r = await fetch(path); return r.json(); }
+  const u = new URL(path, location.href), p = u.searchParams, kind = u.pathname.endsWith("radar") ? "radar" : "ask";
+  const q = norm(p.get("q") || "");
+  const r = await fetch(`r/${fnv1a([kind, q, p.get("state") || "", p.get("lang") || ""].join("|"))}.json`);
+  if (r.ok) return r.json();
+  const near = nearest(q, kind === "radar" ? "radar" : "any");
+  return { error: "offline", near, message: "This demo answers questions we cached while the Param 2 API was available. Live search for any question runs locally: see the README." };
+}
+
+function offlineHtml(res) {
+  const near = (res.near || []).map((q) => `<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join("");
+  return `<div class="card">${esc(res.message)}${near ? `<p class="muted">Closest cached questions:</p><div class="chips near">${near}</div>` : ""}</div>`;
 }
 
 function busy(form, on) {
@@ -187,7 +216,7 @@ async function doAsk(q, state, lang, form) {
   try {
     const p = new URLSearchParams({ q, state: state || "", lang: lang || "" });
     const res = await api("/api/ask?" + p);
-    if (res.error) { $("#out").innerHTML = `<div class="card">${esc(res.message)} Try one of the example questions.</div>`; return; }
+    if (res.error) { $("#out").innerHTML = offlineHtml(res); return; }
     if (res.no_match) {
       $("#out").innerHTML = `<div class="card"><b>No close match in past KCC calls.</b> Please call the Kisan Call Centre on
         <b>1800-180-1551</b> (free) or visit your local KVK.</div>` + glassBox(res);
@@ -206,7 +235,7 @@ async function doRadar(q, form) {
   $("#out").innerHTML = "";
   try {
     const t = await api("/api/radar?" + new URLSearchParams({ q }));
-    if (t.error) { $("#out").innerHTML = `<div class="card">${esc(t.message)} Try one of the examples.</div>`; return; }
+    if (t.error) { $("#out").innerHTML = offlineHtml(t); return; }
     $("#out").innerHTML = trendCard(t, "Problem radar") + `<div class="card"><b>Closest past calls</b><table>
       <tr><th>Score</th><th>Question</th><th>State · year</th></tr>
       ${t.examples.map((m) => `<tr><td>${m.similarity.toFixed(2)}</td><td>${esc(m.question)}</td><td>${esc(m.state)} · ${m.year}</td></tr>`).join("")}
@@ -219,9 +248,27 @@ $("#f-ask").onsubmit = (e) => { e.preventDefault(); doAsk($("#q-ask").value, $("
 $("#f-adv").onsubmit = (e) => { e.preventDefault(); const s = $("#s-adv").value; doAsk($("#q-adv").value, s, STATE_LANG[s] || "", e.target); };
 $("#f-radar").onsubmit = (e) => { e.preventDefault(); doRadar($("#q-radar").value, e.target); };
 
+$("#out").addEventListener("click", (e) => {
+  const c = e.target.closest(".near .chip"); if (!c) return;
+  const radar = !$("#p-radar").classList.contains("hidden");
+  if (radar) { $("#q-radar").value = c.dataset.q; doRadar(c.dataset.q, $("#f-radar")); }
+  else { document.querySelector('[data-tab="ask"]').click(); $("#q-ask").value = c.dataset.q; doAsk(c.dataset.q, "", "", $("#f-ask")); }
+});
+
 (async () => {
-  META = await api("/api/meta");
+  try { const r = await fetch("/api/meta"); if (!r.ok) throw 0; META = await r.json(); }
+  catch { META = await (await fetch("meta.json")).json(); STATIC = true; }
   for (const s of META.states) { $("#s-ask").add(new Option(s, s)); $("#s-adv").add(new Option(s, s)); }
+  if (STATIC) {
+    $("#s-ask").classList.add("hidden");
+    $("#static-note").classList.remove("hidden");
+    $("#n-cached").textContent = META.cached.length;
+    $("#ex-more").innerHTML = META.examples.more.map((e) => `<button class="chip" data-q="${esc(e.q)}">${esc(e.q)}<small>${esc(e.lang)}</small></button>`).join("");
+    $("#ex-more").onclick = (e) => { const c = e.target.closest(".chip"); if (c) { $("#q-ask").value = c.dataset.q; doAsk(c.dataset.q, "", "", $("#f-ask")); } };
+    $("#more-wrap").classList.remove("hidden");
+    $("#ex-adv").innerHTML = META.examples.advisor.map((q) => `<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join("");
+    $("#ex-adv").onclick = (e) => { const c = e.target.closest(".chip"); if (c) { $("#q-adv").value = c.dataset.q; $("#f-adv").requestSubmit(); } };
+  }
   $("#s-adv").value = "Punjab";
   $("#ex-ask").innerHTML = META.examples.ask.map((e) => `<button class="chip" data-q="${esc(e.q)}">${esc(e.q)}<small>${esc(e.lang)}</small></button>`).join("");
   $("#ex-radar").innerHTML = META.examples.radar.map((e) => `<button class="chip" data-q="${esc(e.q)}">${esc(e.q)}<small>${esc(e.lang)}</small></button>`).join("");

@@ -10,6 +10,8 @@ import json
 import threading
 from pathlib import Path
 
+import re
+
 import numpy as np
 import pandas as pd
 
@@ -26,6 +28,13 @@ GROUP_WINDOW = 0.06  # only matches within this of the best match are grouped
 MIN_SIM = 0.65  # best match below this: "no close match"
 TREND_WINDOW, TREND_FLOOR = 0.05, 0.68  # radar: calls within 0.05 of the best match (and above 0.68)
 
+
+# Answers that only say advice was given ("puri jankari di gayi", "information given"), with no advice in them.
+EMPTY_ANSWER = re.compile(
+    r"^\W*((puri|poori|sampurn|sari)\s+)?(jaa?nkari|jankaari|information|details?|suggestion)\s+(de|di|diya|given|provided|was given)"
+    r"|jaa?nkari\s+(de\s+)?di\s+gayi|information (was )?(given|provided) to (the )?farmer|^\W*(farmer|kisan)\s+(was\s+)?(satisfied|informed)",
+    re.I,
+)
 
 DEVANAGARI = {"Hindi", "Marathi", "Konkani"}
 
@@ -96,6 +105,9 @@ class Engine:
         self.vecs = vecs.astype(np.float32)
         self.df = corpus.iloc[: len(self.vecs)].reset_index(drop=True)
         self.cache = QueryCache()
+        a = self.df["answer"]
+        empty = a.str.contains(EMPTY_ANSWER) & ~a.str.contains(r"\d") & (a.str.len() < 120)
+        self.valid = ~empty.to_numpy()
         # Rows per state and per year in the index, to turn match counts into rates.
         self.state_rows = self.df["state"].value_counts()
         self.year_rows = self.df["year"].value_counts()
@@ -106,7 +118,7 @@ class Engine:
         if qv is None:
             return {"error": "offline", "message": "This question isn't cached and the model API is unavailable."}
         sims = self.vecs @ qv
-        mask = np.ones(len(sims), bool)
+        mask = self.valid.copy()
         if state:
             mask &= (self.df["state"] == state).to_numpy()
         if crop:
@@ -172,6 +184,7 @@ class Engine:
 
     # ---- Radar ------------------------------------------------------------------------------
     def _trend(self, sims: np.ndarray) -> dict:
+        sims = np.where(self.valid, sims, -1)
         hit = sims >= max(float(sims.max()) - TREND_WINDOW, TREND_FLOOR)
         n = int(hit.sum())
         if n == 0:
@@ -197,7 +210,7 @@ class Engine:
         qv, cached = self.cache.get(text)
         if qv is None:
             return {"error": "offline", "message": "This problem isn't cached and the model API is unavailable."}
-        sims = self.vecs @ qv
+        sims = np.where(self.valid, self.vecs @ qv, -1)
         t = self._trend(sims)
         top = np.argsort(-sims)[:8]
         t["examples"] = [self._row(i, sims[i]) for i in top]
