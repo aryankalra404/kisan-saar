@@ -14,7 +14,7 @@ This file lists every call KisanSaar makes to a model. The README table is its s
 
 Queries (MC-2, MC-3) are prefixed with the model card's instruction, `Instruct: Retrieve text based on user query.\nQuery: `. Documents (MC-1) are embedded as-is. Vectors are 2048-dimensional and L2-normalised, and stored as float16.
 
-**0 model calls:** answer grouping (cosine between stored vectors), script and language detection (Unicode ranges), the safety flag (substring match against a CSV), state and crop filters, radar counts and spike flags (z-scores), "What did experts advise for this?" from the radar (reuses the same cached vector), and the BM25 baseline (evaluation only).
+**0 model calls:** answer grouping (cosine between stored vectors), script and language detection (Unicode ranges), the safety flag (substring match against a CSV), state and crop filters, radar counts and spike flags (z-scores), "What did experts advise for this?" from the radar (reuses the same cached vector), the BM25 baseline (evaluation only), and, in the hosted static demo only, looking up a precomputed answer (FNV-1a hash of the question) and suggesting the closest precomputed questions by character-trigram overlap (`nearest()` in `web/src/lib/api.ts`). The hosted demo makes no model calls at all: its answers were computed through MC-3's code path with vectors from MC-2.
 
 **Not used anywhere in the product:** LLMs or text generation, translation, speech-to-text or text-to-speech (including the browser Web Speech API), OCR, re-rankers, other embedding models, language-ID or transliteration models.
 

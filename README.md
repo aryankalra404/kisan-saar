@@ -6,7 +6,17 @@
 
 ![A Marathi question about pink bollworm in cotton, answered in Marathi: 60 past KCC answers gave this advice](docs/screenshot-ask.png)
 
-> **About the hosted demo.** The event API key is private and stops working after the event, so the hosted demo is a static site that serves answers precomputed with the same engine for **341 questions in 9 languages** (the examples plus 150 of the most frequent real KCC questions), and suggests the closest ones when you type something new. Every result is exactly what the live app returns. To ask *any* question, run the app locally with a Param 2 key ([Run it](#run-it)): same interface, one live Param 2 call per question. Shareable links work too, e.g. [a Marathi question](https://kisan-saar.vercel.app/?q=%E0%A4%95%E0%A4%BE%E0%A4%AA%E0%A4%B8%E0%A4%BE%E0%A4%B5%E0%A4%B0%20%E0%A4%97%E0%A5%81%E0%A4%B2%E0%A4%BE%E0%A4%AC%E0%A5%80%20%E0%A4%AC%E0%A5%8B%E0%A4%82%E0%A4%A1%E0%A4%85%E0%A4%B3%E0%A5%80%20%E0%A4%A8%E0%A4%BF%E0%A4%AF%E0%A4%82%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A4%A3).
+> **About the hosted demo.** The event API key is private and stops working after the event, so the hosted demo is a static site that serves answers precomputed with the same engine for **604 questions in 9 languages** (the examples plus 412 of the most frequent real KCC questions, picked to cover different crops and problems), and suggests the closest ones when you type something new. Every result is exactly what the live app returns. To ask *any* question, run the app locally with a Param 2 key ([Run it](#run-it)): same interface, one live Param 2 call per question. Shareable links work too, e.g. [a Marathi question](https://kisan-saar.vercel.app/?q=%E0%A4%95%E0%A4%BE%E0%A4%AA%E0%A4%B8%E0%A4%BE%E0%A4%B5%E0%A4%B0%20%E0%A4%97%E0%A5%81%E0%A4%B2%E0%A4%BE%E0%A4%AC%E0%A5%80%20%E0%A4%AC%E0%A5%8B%E0%A4%82%E0%A4%A1%E0%A4%85%E0%A4%B3%E0%A5%80%20%E0%A4%A8%E0%A4%BF%E0%A4%AF%E0%A4%82%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A4%A3).
+
+## Two-minute tour for judges
+
+Each link opens the hosted demo on a real result:
+
+1. **Cross-lingual answer:** [Marathi question → the advice 60 past KCC answers agree on, in Marathi](https://kisan-saar.vercel.app/?q=%E0%A4%95%E0%A4%BE%E0%A4%AA%E0%A4%B8%E0%A4%BE%E0%A4%B5%E0%A4%B0%20%E0%A4%97%E0%A5%81%E0%A4%B2%E0%A4%BE%E0%A4%AC%E0%A5%80%20%E0%A4%AC%E0%A5%8B%E0%A4%82%E0%A4%A1%E0%A4%85%E0%A4%B3%E0%A5%80%20%E0%A4%A8%E0%A4%BF%E0%A4%AF%E0%A4%82%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A4%A3). Open "Why these answers?" to see the English-logged calls Param 2 matched, with scores.
+2. **Problem radar:** [fall armyworm, typed in Hindi](https://kisan-saar.vercel.app/?tab=radar&q=%E0%A4%AE%E0%A4%95%E0%A5%8D%E0%A4%95%E0%A5%87%20%E0%A4%AE%E0%A5%87%E0%A4%82%20%E0%A4%AB%E0%A5%89%E0%A4%B2%20%E0%A4%86%E0%A4%B0%E0%A5%8D%E0%A4%AE%E0%A5%80%E0%A4%B5%E0%A4%B0%E0%A5%8D%E0%A4%AE): India map and yearly calls. The pest reached India in 2018 and first appears in the calls in 2019.
+3. **Advisor mode:** open the 🎧 tab, pick Punjab or Gujarat and click an example: an English question returns the consensus answer in Punjabi or Gujarati.
+4. **Results:** scroll to "Measured, not claimed" on the page, or read [Results](#results) below: Param 2 beats keyword search on all three tests, and we list where it fails.
+5. **Model calls:** [one function, three call sites, all listed](#model-calls).
 
 ## The problem
 
@@ -61,7 +71,7 @@ Everything after the embedding is plain code: numpy cosine similarity, greedy gr
 | MC-2 | Example and evaluation queries (cache warm-up) | Offline | 1 per query, batched | `src/pipeline/finalize.py`, `evaluation/run_eval.py` |
 | MC-3 | The user's question (Ask, advisor mode, radar) | Per request | **1**, or **0** if the question is cached | `src/app/search.py` → `QueryCache.get` |
 
-**0 model calls:** answer grouping, language detection, safety flag, filters, radar counts and spike flags, "what did experts advise" from the radar (it reuses the same cached vector), and the BM25 baseline.
+**0 model calls:** answer grouping, language detection, safety flag, filters, radar counts and spike flags, "what did experts advise" from the radar (it reuses the same cached vector), the BM25 baseline, and the hosted demo's lookup of precomputed answers and "closest questions" suggestions (character-trigram overlap in the browser). The hosted demo itself calls no model: its answers were computed in advance with Param 2 (MC-2 + MC-3).
 
 **Not used anywhere:** LLMs or text generation, translation, speech-to-text or text-to-speech, OCR, re-rankers, other embedding models, language-ID or transliteration models. KisanSaar never writes new text: every answer shown is a real KCC answer, word for word.
 
