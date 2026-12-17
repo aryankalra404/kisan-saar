@@ -28,19 +28,19 @@ That log is a huge bank of expert answers and a record of which problems hit whi
 
 | | For whom | What happens |
 |---|---|---|
-| **🌾 Ask** | Farmers | Type a question in any language or script, including Hindi in English letters. KisanSaar finds the closest past KCC calls, groups the expert answers that say the same thing, and shows **the advice most of them gave**, in your language where one exists, with how many past answers agree. |
-| **🎧 Advisor mode** | KCC advisors | Type the farmer's question in English and pick their state. Get the consensus answer in that state's language, ready to copy. This is how KCC advisors already work. |
-| **📡 Problem radar** | Agriculture officials, KVKs | Describe a pest or disease in any language. See **a map of India** and a year chart of where and when farmers called about it, as a share of each state's and year's calls, with unusual years flagged. One click shows what experts advised for it. |
+| **Ask** | Farmers | Type a question in any language or script, including Hindi in English letters. KisanSaar finds the closest past KCC calls, groups the expert answers that say the same thing, and shows **the advice most of them gave**, in your language where one exists, with how many past answers agree. |
+| **Advisor mode** | KCC advisors | Type the farmer's question in English and pick their state. Get the consensus answer in that state's language, ready to copy. This is how KCC advisors already work. |
+| **Problem radar** | Agriculture officials, KVKs | Describe a pest or disease in any language. See **a map of India** and a year chart of where and when farmers called about it, as a share of each state's and year's calls, with unusual years flagged. One click shows what experts advised for it. |
 
 ![Problem radar for fall armyworm, typed in Hindi: first asked about in 2019, calls by year and by state](docs/screenshot-radar.png)
 
 ![A Marathi question about pink bollworm answered in Marathi, with the evidence panel: 88% of matched answers agree, languages and years of the matched calls](docs/screenshot-ask.png)
 
 Every answer also has:
-- **⚠️ Safety flag:** answers that name a pesticide India has **banned or restricted** (for example Phorate, Endosulfan, Monocrotophos on vegetables) get a red warning, and a clean answer is preferred as the representative. Old KCC advice predates some bans, so this matters.
-- **🔍 Glass box:** "Why these answers?" shows the matched past questions, their similarity scores, language, state and year, and how many model calls the search used.
-- **📊 Evidence panel:** how strongly past experts agree (e.g. "60 of 68 matched answers give the top advice"), the languages and years of the matched calls, and the best match score.
-- **📤 Share:** copy the answer, copy a link to it, or share it on WhatsApp, which is how advice actually travels between farmers.
+- **Safety flag:** answers that name a pesticide India has **banned or restricted** (for example Phorate, Endosulfan, Monocrotophos on vegetables) get a red warning, and a clean answer is preferred as the representative. Old KCC advice predates some bans, so this matters.
+- **Glass box:** "Why these answers?" shows the matched past questions, their similarity scores, language, state and year, and how many model calls the search used.
+- **Evidence panel:** how strongly past experts agree (e.g. "60 of 68 matched answers give the top advice"), the languages and years of the matched calls, and the best match score.
+- **Share:** copy the answer, copy a link to it, or share it on WhatsApp, which is how advice actually travels between farmers.
 
 The site also has an **Explore the data** dashboard over all 4.6 lakh cleaned calls: a map of where calls come from, calls per year, top crops, problem types, answer languages, and a crop season calendar showing which months farmers call about each crop. All of it is counting (`src/pipeline/stats.py`), no model.
 
@@ -58,10 +58,10 @@ flowchart LR
 
 1. **Clean (rules only).** From 1,000,000 calls, drop weather and market-price calls (~40%), empty or "contact the helpline" answers, and **any answer with personal data** (farmer names, Aadhaar, account or phone numbers, PM-KISAN status lookups). Normalise questions, dedupe identical question+answer pairs and keep the count as evidence of agreement. 328,968 unique calls remain.
 2. **Index.** Keep every regional-language answer (Tamil, Gujarati, Marathi, Telugu, Punjabi, Bengali, …), 25,000 Hindi and 35,000 English ones: **91,231 calls**. Each is embedded once as "question + answer" with Param 2 (2048 dimensions).
-3. **Ask.** Embed the user's text (1 call), take the 40 most similar calls, keep those within 0.06 of the best match, and group them greedily (cosine ≥ 0.87 between calls means "the same advice"). Groups are ranked by closeness to the question first, then by how many past answers agree. Answers that only say "information was given" are skipped. The representative of a group is its most central answer, preferring the user's language and answers without a banned pesticide.
+3. **Ask.** Embed the user's text (1 call), take the 40 most similar calls, keep those within 0.06 of the best match, and group them greedily (cosine ≥ 0.87 between calls means "the same advice"). Groups are ranked by closeness to the question first, then by how many past answers agree. Calls whose answer carries no advice are skipped: 4,255 non-answers, boilerplate and unreadable rows, found by text rules (see [Results](#results)). The representative of a group is its most central answer, preferring the user's language and answers without a banned pesticide.
 4. **Language.** The script of the question is detected from Unicode ranges (a rule, not a model). Hindi and Marathi share Devanagari, so either counts. In advisor mode, the state picks the language (Punjab → Punjabi, Gujarat → Gujarati, …).
 5. **Radar.** Count the calls within 0.05 similarity of the best match, by state and by year, divided by the number of indexed calls from that state or year. Show the first year the problem was asked about, and flag a year more than 2 standard deviations above the others (with at least 5 calls). Param 2 similarities sit in a narrow band (random pairs ≈ 0.6, close matches ≈ 0.75–0.85), so all cut-offs are relative to the best match.
-6. **Offline.** Every example and test question vector is cached in `cache/queries.npz`, so the demo keeps working for those questions even without the API.
+6. **No API needed.** Question vectors are cached in `cache/queries.npz`, and new questions can be embedded with Param 2's open weights on your own machine, so KisanSaar keeps working after the event API closes.
 
 Everything after the embedding is plain code: numpy cosine similarity, greedy grouping, counting, z-scores and Unicode ranges.
 
@@ -182,7 +182,7 @@ evaluation/     test questions, evaluation script, results and per-question outp
 docs/           model-call registry and evaluation method
 ```
 
-`data/`, `vectors/` and `cache/` are regenerated by the pipeline and not committed.
+`data/`, `vectors/` and `cache/` are not committed: rebuild them with the pipeline, or download the prebuilt index with `python -m pipeline.fetch_index` (GitHub release `index-v1`).
 
 ## Limitations
 
@@ -191,6 +191,8 @@ docs/           model-call registry and evaluation method
 - The index is a 91k-call sample, dense in regional languages. The radar shows patterns in that sample (2009–2023), not live data, and is thin for rare events.
 - Hindi and Marathi share a script, so the app can't tell which one a short query is in.
 - Some states (Odisha, Karnataka, Kerala) logged mostly English answers, so few answers exist in Odia, Kannada or Malayalam.
+- The hosted demo answers only the 2,153 questions prepared in advance; anything else needs the app running (locally, no key needed).
+- The answer grades (E3) are our own judgement of each answer against standard crop-protection advice, not an expert panel's.
 - The E2 test questions were written by us with help from an AI assistant for some translations, and checked against the crop and problem they should match.
 
 ## Data and credits
