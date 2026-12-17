@@ -156,8 +156,9 @@ function offlineHtml(res) {
 
 function busy(form, on) {
   const b = form.querySelector("button");
+  if (!b.dataset.label) b.dataset.label = b.textContent;
   b.disabled = on;
-  b.innerHTML = on ? '<span class="spin"></span>' : b.dataset.label || (b.dataset.label = b.textContent);
+  b.innerHTML = on ? '<span class="spin"></span>' : b.dataset.label;
 }
 
 function safetyHtml(list) {
