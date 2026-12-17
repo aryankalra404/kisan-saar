@@ -6,7 +6,7 @@
 
 ![KisanSaar home page: India's farmer helpline, searchable in every language, with real farmer questions in Punjabi, Marathi, Gujarati, Tamil and Hindi](docs/screenshot-home.png)
 
-> **About the hosted demo.** The event API key is private and stops working after the event, so the hosted demo is a static site that serves answers precomputed with the same engine for **604 questions in 9 languages** (the examples plus 412 of the most frequent real KCC questions, picked to cover different crops and problems), and suggests the closest ones when you type something new. Every result is exactly what the live app returns. To ask *any* question, run the app locally with a Param 2 key ([Run it](#run-it)): same interface, one live Param 2 call per question. Shareable links work too, e.g. [a Marathi question](https://kisan-saar.vercel.app/?q=%E0%A4%95%E0%A4%BE%E0%A4%AA%E0%A4%B8%E0%A4%BE%E0%A4%B5%E0%A4%B0%20%E0%A4%97%E0%A5%81%E0%A4%B2%E0%A4%BE%E0%A4%AC%E0%A5%80%20%E0%A4%AC%E0%A5%8B%E0%A4%82%E0%A4%A1%E0%A4%85%E0%A4%B3%E0%A5%80%20%E0%A4%A8%E0%A4%BF%E0%A4%AF%E0%A4%82%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A4%A3).
+> **About the hosted demo.** The event API key is private and stops working after the event, so the hosted demo is a static site that serves answers precomputed with the same engine for **604 questions in 9 languages** (the examples plus 412 of the most frequent real KCC questions, picked to cover different crops and problems), and suggests the closest ones when you type something new. Every result is exactly what the live app returns. To ask *any* question, run it yourself ([Run it](#run-it)): no API key needed, since KisanSaar can run Param 2 from its open weights. Same interface, one Param 2 call per question. Shareable links work too, e.g. [a Marathi question](https://kisan-saar.vercel.app/?q=%E0%A4%95%E0%A4%BE%E0%A4%AA%E0%A4%B8%E0%A4%BE%E0%A4%B5%E0%A4%B0%20%E0%A4%97%E0%A5%81%E0%A4%B2%E0%A4%BE%E0%A4%AC%E0%A5%80%20%E0%A4%AC%E0%A5%8B%E0%A4%82%E0%A4%A1%E0%A4%85%E0%A4%B3%E0%A5%80%20%E0%A4%A8%E0%A4%BF%E0%A4%AF%E0%A4%82%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A4%A3).
 
 ## Two-minute tour for judges
 
@@ -69,7 +69,7 @@ Everything after the embedding is plain code: numpy cosine similarity, greedy gr
 
 ## Model calls
 
-**Param 2 Embedding is the only AI model, and it only turns text into vectors.** Every call goes through one function, `embed()` in [`src/app/param2.py`](src/app/param2.py). Full registry: [docs/MODEL_CALLS.md](docs/MODEL_CALLS.md).
+**Param 2 Embedding is the only AI model, and it only turns text into vectors.** Every call goes through one function, `embed()` in [`src/app/param2.py`](src/app/param2.py), which runs the same model one of two ways: BharatGen's event API, or the open weights on your own machine (`PARAM2_BACKEND=local`). Both give the same vectors. Full registry: [docs/MODEL_CALLS.md](docs/MODEL_CALLS.md).
 
 | ID | What is embedded | When | Calls | Code |
 |---|---|---|---|---|
@@ -117,7 +117,26 @@ Hindi, Punjabi, Marathi, Gujarati, Tamil, Telugu, Bengali, romanised Hindi (Hing
 
 ## Run it
 
-Needs Python 3.11+ and a Param 2 API key.
+### Quick start: any question, no API key (about 10 minutes)
+
+KisanSaar runs Param 2 from its open weights ([`bharatgenai/Param2-Embedding-1.4B`](https://huggingface.co/bharatgenai/Param2-Embedding-1.4B), Apache-2.0), so it keeps working after the event API closes. Locally computed vectors match the API's (cosine 1.000 on 50 calls and 50 questions, 99% identical top-10 results: [`evaluation/local_check.json`](evaluation/local_check.json)). Needs Python 3.11+, Node 20+, about 4 GB of disk and 8 GB of RAM, and a free Hugging Face login with the model's terms accepted (it is gated).
+
+```bash
+git clone https://github.com/aryankalra404/kisan-saar && cd kisan-saar
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements-local.txt
+hf auth login                      # then accept the terms on the model page
+export PYTHONPATH=src PARAM2_BACKEND=local
+python -m pipeline.fetch_index     # the prebuilt index: 91,231 calls + their Param 2 vectors (415 MB)
+(cd web && npm ci && npm run build)
+uvicorn app.main:app --port 7860   # open http://localhost:7860 and ask anything
+```
+
+The first question loads the model (about 10 s); after that each new question takes about 0.3–0.6 s on a laptop CPU.
+
+### Full rebuild with the event API
+
+Rebuilds everything from the raw data. Embedding 91k calls needs the API (or a GPU); on a laptop CPU it would take more than a day.
 
 ```bash
 git clone https://github.com/aryankalra404/kisan-saar && cd kisan-saar
@@ -137,6 +156,7 @@ python -m pipeline.finalize       # build the served index, cache example querie
 # 2. App: build the web frontend once (Node 20+), then start the server
 (cd web && npm ci && npm run build)
 uvicorn app.main:app --port 7860  # open http://localhost:7860 (any question, live)
+python -m evaluation.check_local  # optional: compare local Param 2 vectors with the API's
 
 # Optional: refresh the hosted demo's precomputed answers, then deploy web/ (e.g. `npx vercel --prod`)
 python -m pipeline.export_static  # writes web/public/data/
