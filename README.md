@@ -195,7 +195,7 @@ docs/           model-call registry and evaluation method
 - **Banned and restricted pesticides:** Government of India orders listed by DPPQS / CIB&RC, [ppqs.gov.in](https://ppqs.gov.in).
 - **[Param 2 Embedding](https://huggingface.co/bharatgenai/Param2-Embedding-1.4B)** by BharatGen.
 - **India state boundaries:** [DataMeet](https://github.com/datameet/maps) (CC BY 4.0).
-- Libraries: FastAPI, Uvicorn, NumPy, pandas, PyArrow, SciPy, httpx, python-dotenv; Next.js, React, Tailwind CSS, d3-geo.
+- Libraries: FastAPI, Uvicorn, NumPy, pandas, PyArrow, SciPy, httpx, python-dotenv, PyTorch, Hugging Face Transformers and Hub (local Param 2); Next.js, React, Tailwind CSS, d3-geo.
 - Built with help from AI coding tools (Claude). The product itself runs no model other than Param 2 Embedding.
 
 **Team:** Aryan Kalra, Aashman Biyani.
