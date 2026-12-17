@@ -4,7 +4,7 @@
 
 **Live demo:** [kisan-saar.vercel.app](https://kisan-saar.vercel.app) (mirror: [aryankalra404.github.io/kisan-saar](https://aryankalra404.github.io/kisan-saar/)) · **Only AI model:** Param 2 Embedding (BharatGen) · **Slides:** [docs/KisanSaar-deck.pdf](docs/KisanSaar-deck.pdf) · **Languages tested:** Hindi, Punjabi, Marathi, Gujarati, Tamil, Telugu, Bengali, romanised Hindi, English
 
-![A Marathi question about pink bollworm in cotton, answered in Marathi: 60 past KCC answers gave this advice](docs/screenshot-ask.png)
+![KisanSaar home page: India's farmer helpline, searchable in every language, with real farmer questions in Punjabi, Marathi, Gujarati, Tamil and Hindi](docs/screenshot-home.png)
 
 > **About the hosted demo.** The event API key is private and stops working after the event, so the hosted demo is a static site that serves answers precomputed with the same engine for **604 questions in 9 languages** (the examples plus 412 of the most frequent real KCC questions, picked to cover different crops and problems), and suggests the closest ones when you type something new. Every result is exactly what the live app returns. To ask *any* question, run the app locally with a Param 2 key ([Run it](#run-it)): same interface, one live Param 2 call per question. Shareable links work too, e.g. [a Marathi question](https://kisan-saar.vercel.app/?q=%E0%A4%95%E0%A4%BE%E0%A4%AA%E0%A4%B8%E0%A4%BE%E0%A4%B5%E0%A4%B0%20%E0%A4%97%E0%A5%81%E0%A4%B2%E0%A4%BE%E0%A4%AC%E0%A5%80%20%E0%A4%AC%E0%A5%8B%E0%A4%82%E0%A4%A1%E0%A4%85%E0%A4%B3%E0%A5%80%20%E0%A4%A8%E0%A4%BF%E0%A4%AF%E0%A4%82%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A4%A3).
 
@@ -34,9 +34,15 @@ That log is a huge bank of expert answers and a record of which problems hit whi
 
 ![Problem radar for fall armyworm, typed in Hindi: first asked about in 2019, calls by year and by state](docs/screenshot-radar.png)
 
+![A Marathi question about pink bollworm answered in Marathi, with the evidence panel: 88% of matched answers agree, languages and years of the matched calls](docs/screenshot-ask.png)
+
 Every answer also has:
 - **⚠️ Safety flag:** answers that name a pesticide India has **banned or restricted** (for example Phorate, Endosulfan, Monocrotophos on vegetables) get a red warning, and a clean answer is preferred as the representative. Old KCC advice predates some bans, so this matters.
 - **🔍 Glass box:** "Why these answers?" shows the matched past questions, their similarity scores, language, state and year, and how many model calls the search used.
+- **📊 Evidence panel:** how strongly past experts agree (e.g. "60 of 68 matched answers give the top advice"), the languages and years of the matched calls, and the best match score.
+- **📤 Share:** copy the answer, copy a link to it, or share it on WhatsApp, which is how advice actually travels between farmers.
+
+The site also has an **Explore the data** dashboard over all 4.6 lakh cleaned calls: a map of where calls come from, calls per year, top crops, problem types, answer languages, and a crop season calendar showing which months farmers call about each crop. All of it is counting (`src/pipeline/stats.py`), no model.
 
 ## How it works
 
