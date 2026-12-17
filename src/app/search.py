@@ -6,6 +6,7 @@ is already cached. Everything else here is plain numpy.
 
 from __future__ import annotations
 
+import html
 import json
 import threading
 from pathlib import Path
@@ -35,6 +36,47 @@ EMPTY_ANSWER = re.compile(
     r"|jaa?nkari\s+(de\s+)?di\s+gayi|information (was )?(given|provided) to (the )?farmer|^\W*(farmer|kisan)\s+(was\s+)?(satisfied|informed)",
     re.I,
 )
+
+# Non-answers that the "hub" check surfaced: calls that land in the top 10 of dozens of unrelated questions
+# (see evaluation/hubs.py) because they say nothing specific: "Given necessary information", "given the
+# recommended dosage", "Provide detail information cotton", "explained about disease management in cow".
+GENERIC_ANSWER = re.compile(
+    r"\b(given|provided?|explained|suggested)\W+(all\s+)?(the\s+)?(necc?ess?ary|neccesary|nesessary|necessery|detail(ed)?|full|required|recomm?end(ed)?|recomended)?"
+    r"\s*(information|informaion|inform,ation|details?|dosage|dose)\b"
+    r"|\b(all|detail(ed)?|necessary|full)\s+information\s+(is\s+|was\s+)?(given|provided)"
+    r"|\bgiven\s+in\s+details?\b|\bas\s+per\s+(the\s+)?(pop|recommend)|\bexplained\s+about\b|\bexplained\W*$"
+    r"|^\W*(ask(ed)?|farmer\s+asked|query|tell\s+me)\b|jaa?nkari\s+(de+|di|dee)\s+ga(yi|i|ee)|\bsambh?andh?i\s+jankari",
+    re.I,
+)
+# Questions that name only a crop or a topic ("Information ginger?", "Lemon information"): they match
+# everything about that crop and their answers are rarely specific.
+VAGUE_QUESTION = re.compile(r"^\W*((information|info)\W+\w+|\w+\W+(information|info))\W*$", re.I)
+STOP = {"the", "of", "in", "for", "to", "about", "on", "me", "a", "an", "is", "and", "query", "information", "tell", "ask", "asked"}
+
+
+def _words(s: str) -> set[str]:
+    return {w for w in re.findall(r"\w+", s.lower()) if w not in STOP}
+
+
+def answer_is_empty(q: pd.Series, a: pd.Series, crop: pd.Series | None = None) -> np.ndarray:
+    """Calls whose answer carries no advice. Plain text rules, no model."""
+    no_num = ~a.str.contains(r"\d")
+    empty = a.str.contains(EMPTY_ANSWER) & no_num & (a.str.len() < 120)
+    generic = a.str.contains(GENERIC_ANSWER) & no_num & (a.str.len() < 90)
+    vague = q.str.contains(VAGUE_QUESTION) & no_num & (a.str.split().str.len() <= 5)
+    garbled = a.str.count(r"\?") > a.str.len() * 0.3  # text lost to "?????" in the source data
+    # The answer only repeats the question ("TELL ME FLOWER DROP CONTROL IN").
+    echo = np.array([bool(aw) and aw <= _words(qq) for qq, aw in zip(q, a.map(_words))]) & no_num.to_numpy()
+    # Boilerplate: the same text, word for word, on 15+ calls about 10+ different crops
+    # ("Thank you for calling the Kisan Call Centre" in Gujarati alone covers 767 calls).
+    boiler = np.zeros(len(a), bool)
+    if crop is not None:
+        key = a.str.strip()
+        g = pd.DataFrame({"a": key, "c": crop.to_numpy()}).groupby("a")["c"].agg(["size", "nunique"])
+        common = g[(g["size"] >= 15) & (g["nunique"] >= 10)].index
+        boiler = key.isin(common).to_numpy() & no_num.to_numpy()
+    return (empty | generic | vague | garbled).to_numpy() | echo | boiler
+
 
 DEVANAGARI = {"Hindi", "Marathi", "Konkani"}
 
@@ -105,9 +147,11 @@ class Engine:
         self.vecs = vecs.astype(np.float32)
         self.df = corpus.iloc[: len(self.vecs)].reset_index(drop=True)
         self.cache = QueryCache()
-        a = self.df["answer"]
-        empty = a.str.contains(EMPTY_ANSWER) & ~a.str.contains(r"\d") & (a.str.len() < 120)
-        self.valid = ~empty.to_numpy()
+        # Some calls were stored as HTML character codes ("&#2309;&#2325;..."): show them as text.
+        for col in ("question", "answer"):
+            if col in self.df:
+                self.df[col] = self.df[col].map(html.unescape)
+        self.valid = ~answer_is_empty(self.df["question"], self.df["answer"], self.df.get("crop"))
         # Rows per state and per year in the index, to turn match counts into rates.
         self.state_rows = self.df["state"].value_counts()
         self.year_rows = self.df["year"].value_counts()
