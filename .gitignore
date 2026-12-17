@@ -64,3 +64,6 @@ logs/
 
 # ---- Built static demo (published to the gh-pages branch) ----
 site/
+
+# The web app's precomputed answers and map are small and needed to build it
+!web/public/data/
