@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KisanSaar · किसानसार</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Devanagari", sans-serif; color: #1c2a1e; background: #ddd; }
+  .s { width: 1280px; height: 720px; padding: 64px 80px; position: relative; overflow: hidden; background: #faf8f3; page-break-after: always; break-after: page; margin: 0 auto 20px; }
+  @media print { body { background: none; } .s { margin: 0; } }
+  .dark { background: #244a2a; color: #fff; }
+  .k { font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #4d8a4f; }
+  .dark .k { color: #c3ddb9; }
+  h1 { font-size: 64px; line-height: 1.08; letter-spacing: -.02em; }
+  h2 { font-size: 44px; line-height: 1.12; letter-spacing: -.015em; margin-top: 14px; max-width: 1050px; }
+  p.lead { font-size: 24px; line-height: 1.45; color: #5d6b5f; margin-top: 18px; max-width: 980px; }
+  .dark p.lead { color: #e1eedc; }
+  .n { position: absolute; bottom: 28px; right: 80px; font-size: 14px; color: #9c8a62; }
+  .dark .n { color: #c3ddb9; }
+  .grid { display: grid; gap: 22px; margin-top: 36px; }
+  .c3 { grid-template-columns: repeat(3, 1fr); }
+  .c4 { grid-template-columns: repeat(4, 1fr); }
+  .card { background: #fff; border-radius: 18px; padding: 24px 26px; box-shadow: 0 1px 2px rgba(0,0,0,.05); border: 1px solid #e6dfcd; }
+  .card b.big { display: block; font-size: 46px; color: #2f5e35; letter-spacing: -.02em; }
+  .card h3 { font-size: 24px; color: #1a3520; }
+  .card p { font-size: 18px; line-height: 1.45; color: #5d6b5f; margin-top: 8px; }
+  .tight .card { padding: 14px 20px; } .tight .card p { font-size: 16px; margin-top: 4px; } .tight .card h3 { font-size: 21px; }
+  .who { font-size: 14px; font-weight: 700; color: #92600a; text-transform: uppercase; letter-spacing: .08em; }
+  .shot { position: absolute; border-radius: 14px; box-shadow: 0 18px 50px rgba(0,0,0,.18); border: 1px solid #e6dfcd; }
+  .flow { display: flex; align-items: stretch; gap: 14px; margin-top: 40px; }
+  .flow .card { flex: 1; }
+  .arrow { align-self: center; font-size: 30px; color: #9c8a62; }
+  .bars { margin-top: 30px; display: grid; gap: 26px; }
+  .row { display: grid; grid-template-columns: 330px 1fr; align-items: center; gap: 24px; }
+  .row .t { font-size: 20px; font-weight: 600; }
+  .row .t small { display: block; font-size: 15px; font-weight: 400; color: #5d6b5f; }
+  .bar { display: flex; align-items: center; gap: 12px; font-size: 17px; margin: 4px 0; }
+  .bar span.l { width: 90px; color: #5d6b5f; }
+  .bar i { display: block; height: 22px; border-radius: 6px; }
+  .p2 { background: #3a7340; } .bm { background: #c9bd9f; }
+  .bar b { font-size: 19px; }
+  ul.clean { list-style: none; margin-top: 30px; display: grid; gap: 18px; }
+  ul.clean li { font-size: 22px; line-height: 1.4; padding-left: 34px; position: relative; }
+  ul.clean li::before { content: "—"; position: absolute; left: 0; color: #4d8a4f; font-weight: 700; }
+  .pill { display: inline-block; background: #e1eedc; color: #244a2a; border-radius: 999px; padding: 6px 14px; font-size: 17px; margin: 4px 6px 0 0; }
+  .quote { font-size: 30px; line-height: 1.4; margin-top: 30px; }
+  .ex { margin-top: 34px; display: grid; grid-template-columns: 1fr 60px 1fr 60px 1fr; align-items: center; }
+  .ex .card { text-align: center; }
+  .ex .lab { font-size: 14px; color: #9c8a62; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+  .ex .v { font-size: 23px; margin-top: 10px; line-height: 1.35; }
+</style>
+</head>
+<body>
+
+<!-- 1. Title -->
+<section class="s dark">
+  <p class="k" style="margin-top:110px">BharatGen Embeddathon · Param 2 Embedding</p>
+  <h1 style="margin-top:22px;font-size:84px">KisanSaar · किसानसार</h1>
+  <p class="lead" style="font-size:30px;max-width:900px">India's farmer helpline, searchable in every language.</p>
+  <p class="lead" style="margin-top:70px;font-size:20px">kisan-saar.vercel.app &nbsp;·&nbsp; github.com/aryankalra404/kisan-saar</p>
+  <p class="lead" style="font-size:20px;margin-top:6px">Aryan Kalra · Aashman Biyani</p>
+</section>
+
+<!-- 2. Problem -->
+<section class="s">
+  <p class="k">The problem</p>
+  <h2>India's farmers have asked the Kisan Call Centre over a million questions. Nobody can search the answers.</h2>
+  <div class="grid c3">
+    <div class="card"><b class="big">1M+</b><p>logged KCC calls, 2009–2024, each with an expert's answer. A national bank of free agronomy advice.</p></div>
+    <div class="card"><b class="big">22</b><p>scheduled languages. The farmer asks in Marathi, the operator logs the question in English, the expert answers in Marathi.</p></div>
+    <div class="card"><b class="big">0</b><p>words in common between a Punjabi question and the English log of the same problem. Keyword search can't connect them.</p></div>
+  </div>
+  <p class="lead" style="margin-top:34px">So the same questions get asked again and again, and the log's record of where and when pests strike goes unused.</p>
+  <span class="n">2</span>
+</section>
+
+<!-- 3. Insight -->
+<section class="s">
+  <p class="k">The insight</p>
+  <h2>Param 2 Embedding compares meaning, not words, across Indian languages. That turns the log into a search engine.</h2>
+  <div class="ex">
+    <div class="card"><p class="lab">Farmer types (Marathi)</p><p class="v">कापसावर गुलाबी बोंडअळी नियंत्रण</p></div>
+    <div class="arrow" style="text-align:center">→</div>
+    <div class="card"><p class="lab">Matches the call logged as</p><p class="v">“Attack of pink boll worm on cotton?”</p></div>
+    <div class="arrow" style="text-align:center">→</div>
+    <div class="card"><p class="lab">Shows, in Marathi</p><p class="v">Spinosad 45 SC, 5 ml / 15 L.<br><b style="color:#2f5e35">60 past answers agree</b></p></div>
+  </div>
+  <p class="lead" style="margin-top:40px">No translation, no text generation. Every answer shown is a real expert answer, word for word, with how many experts gave it.</p>
+  <span class="n">3</span>
+</section>
+
+<!-- 4. Product -->
+<section class="s">
+  <p class="k">The product</p>
+  <h2 style="max-width:540px">One engine, three tools</h2>
+  <div class="grid c3 tight" style="width:540px;grid-template-columns:1fr;gap:12px;margin-top:22px">
+    <div class="card"><p class="who">Farmers</p><h3>🌾 Ask</h3><p>Any language or script. The advice most experts gave, in your language, with agreement count and banned-pesticide warnings.</p></div>
+    <div class="card"><p class="who">KCC advisors</p><h3>🎧 Advisor mode</h3><p>Type the question in English, pick the state, copy the consensus answer in that state's language.</p></div>
+    <div class="card"><p class="who">Officials &amp; KVKs</p><h3>📡 Problem radar</h3><p>Where and when farmers called about a pest: an India map, a year chart, unusual years flagged.</p></div>
+  </div>
+  <img class="shot" src="ask-crop.png" style="left:680px;top:110px;width:540px">
+  <span class="n">4</span>
+</section>
+
+<!-- 5. Radar -->
+<section class="s">
+  <p class="k">Problem radar</p>
+  <h2 style="max-width:560px">Early warning from calls farmers already make</h2>
+  <p class="lead" style="max-width:520px;font-size:21px">Type “मक्के में फॉल आर्मीवर्म” (fall armyworm in maize, Hindi). The radar finds every call about it in any language and counts them per 10,000 calls by state and year.</p>
+  <ul class="clean" style="max-width:520px">
+    <li>Fall armyworm reached India in 2018: it first appears in the calls in <b>2019</b>, then rises every year.</li>
+    <li>PM-KISAN launched in Feb 2019: first appears in <b>2019</b>.</li>
+  </ul>
+  <img class="shot" src="radar-crop.png" style="left:620px;top:130px;width:600px">
+  <span class="n">5</span>
+</section>
+
+<!-- 6. How -->
+<section class="s">
+  <p class="k">How it works</p>
+  <h2>Param 2 is the only model, called once per question</h2>
+  <div class="flow">
+    <div class="card"><b class="big">1M</b><p>KCC calls. Rule-based cleaning removes weather/price calls and all personal data.</p></div>
+    <div class="arrow">→</div>
+    <div class="card"><b class="big">91k</b><p>calls embedded once with Param 2 (2048-d): every regional answer + Hindi + English.</p></div>
+    <div class="arrow">→</div>
+    <div class="card"><b class="big">1</b><p>Param 2 call per new question (0 if cached). Top 40 by cosine similarity.</p></div>
+    <div class="arrow">→</div>
+    <div class="card"><b class="big">0</b><p>model calls for grouping, language, safety and radar: plain maths and rules.</p></div>
+  </div>
+  <p class="lead" style="font-size:20px;margin-top:30px">Stack: Python (FastAPI, NumPy) engine · Next.js + Tailwind frontend on Vercel · every model call in one function, listed in a public registry (docs/MODEL_CALLS.md). 17 ms per search after the query vector.</p>
+  <span class="n">6</span>
+</section>
+
+<!-- 7. Results -->
+<section class="s">
+  <p class="k">Measured, not claimed</p>
+  <h2>Param 2 beats keyword search (BM25) on the same 91k calls</h2>
+  <div class="bars">
+    <div class="row"><p class="t">English questions<small>1,640 held-out calls · top-5 hit rate</small></p>
+      <div><div class="bar"><span class="l">Param 2</span><i class="p2" style="width:592px"></i><b>74%</b></div><div class="bar"><span class="l">BM25</span><i class="bm" style="width:517px"></i><b>65%</b></div></div></div>
+    <div class="row"><p class="t">Farmer's own language<small>1,428 held-out answers as queries</small></p>
+      <div><div class="bar"><span class="l">Param 2</span><i class="p2" style="width:381px"></i><b>48%</b></div><div class="bar"><span class="l">BM25</span><i class="bm" style="width:335px"></i><b>42%</b></div></div></div>
+    <div class="row"><p class="t">Hand-written questions<small>54 questions, 9 languages</small></p>
+      <div><div class="bar"><span class="l">Param 2</span><i class="p2" style="width:474px"></i><b>59%</b></div><div class="bar"><span class="l">BM25</span><i class="bm" style="width:430px"></i><b>54%</b></div></div></div>
+  </div>
+  <p class="lead" style="font-size:19px;margin-top:28px">Biggest gains: Marathi 52% vs 35%, Hindi 53% vs 41%, Punjabi 54% vs 43% (cross-lingual). Hindi hand-written questions: 100% vs 50%.</p>
+  <span class="n">7</span>
+</section>
+
+<!-- 8. Honest -->
+<section class="s">
+  <p class="k">Where it fails, and what we did</p>
+  <h2>We report the weak spots instead of hiding them</h2>
+  <ul class="clean">
+    <li><b>Telugu and Bengali</b> trail keywords (46% vs 50%, 31% vs 35%): few KCC answers exist in them to anchor the search.</li>
+    <li><b>Hindi typed in English letters</b> matches by sound (“dhan” → rice storage). Devanagari Hindi works far better.</li>
+    <li><b>Old advice can name banned pesticides.</b> We flag Phorate, Endosulfan, Monocrotophos and others, and prefer a clean answer.</li>
+    <li><b>Tried and rejected:</b> a Param 2 + BM25 hybrid gained under 2 points. Not worth a second index.</li>
+  </ul>
+  <span class="n">8</span>
+</section>
+
+<!-- 9. Impact -->
+<section class="s dark">
+  <p class="k">Why it matters</p>
+  <h2>Free expert advice the government already paid for, finally reachable in the farmer's own language</h2>
+  <div class="grid c3" style="margin-top:44px">
+    <div class="card" style="background:#2f5e35;border-color:#3a7340"><h3 style="color:#fff">Farmers</h3><p style="color:#e1eedc">Answers in seconds, any hour, without waiting on the helpline queue.</p></div>
+    <div class="card" style="background:#2f5e35;border-color:#3a7340"><h3 style="color:#fff">KCC advisors</h3><p style="color:#e1eedc">Consistent consensus answers in the right language, ready to read out.</p></div>
+    <div class="card" style="background:#2f5e35;border-color:#3a7340"><h3 style="color:#fff">Officials</h3><p style="color:#e1eedc">A pest radar from calls farmers already make, at zero extra cost.</p></div>
+  </div>
+  <p class="lead" style="margin-top:46px;font-size:21px">Try it: <b style="color:#fff">kisan-saar.vercel.app</b> &nbsp;·&nbsp; Code, evaluation, model-call registry: <b style="color:#fff">github.com/aryankalra404/kisan-saar</b></p>
+  <span class="n">9</span>
+</section>
+
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 **Ask a farming question in any Indian language and get the advice most Kisan Call Centre experts gave, in your language. Officials can see where and when a pest or disease is showing up.**
 
-**Live demo:** [kisan-saar.vercel.app](https://kisan-saar.vercel.app) (mirror: [aryankalra404.github.io/kisan-saar](https://aryankalra404.github.io/kisan-saar/)) · **Only AI model:** Param 2 Embedding (BharatGen) · **Languages tested:** Hindi, Punjabi, Marathi, Gujarati, Tamil, Telugu, Bengali, romanised Hindi, English
+**Live demo:** [kisan-saar.vercel.app](https://kisan-saar.vercel.app) (mirror: [aryankalra404.github.io/kisan-saar](https://aryankalra404.github.io/kisan-saar/)) · **Only AI model:** Param 2 Embedding (BharatGen) · **Slides:** [docs/KisanSaar-deck.pdf](docs/KisanSaar-deck.pdf) · **Languages tested:** Hindi, Punjabi, Marathi, Gujarati, Tamil, Telugu, Bengali, romanised Hindi, English
 
 ![A Marathi question about pink bollworm in cotton, answered in Marathi: 60 past KCC answers gave this advice](docs/screenshot-ask.png)
 
