@@ -275,6 +275,12 @@ $("#out").addEventListener("click", (e) => {
   $("#ex-radar").innerHTML = META.examples.radar.map((e) => `<button class="chip" data-q="${esc(e.q)}">${esc(e.q)}<small>${esc(e.lang)}</small></button>`).join("");
   $("#ex-ask").onclick = (e) => { const c = e.target.closest(".chip"); if (c) { $("#q-ask").value = c.dataset.q; doAsk(c.dataset.q, $("#s-ask").value, "", $("#f-ask")); } };
   $("#ex-radar").onclick = (e) => { const c = e.target.closest(".chip"); if (c) { $("#q-radar").value = c.dataset.q; doRadar(c.dataset.q, $("#f-radar")); } };
+  // Shareable links: ?q=...&tab=ask|radar opens straight to an answer.
+  const P = new URLSearchParams(location.search);
+  if (P.get("q")) {
+    if (P.get("tab") === "radar") { document.querySelector('[data-tab="radar"]').click(); $("#q-radar").value = P.get("q"); doRadar(P.get("q"), $("#f-radar")); }
+    else { $("#q-ask").value = P.get("q"); doAsk(P.get("q"), "", "", $("#f-ask")); }
+  }
   const langs = Object.entries(META.languages).filter(([, n]) => n >= 50).map(([l]) => l).join(", ");
   $("#foot").innerHTML = `Searching ${META.rows.toLocaleString()} past Kisan Call Centre calls (${META.years[0]}–${META.years[1]}), answers in ${esc(langs)}.
     The only AI model is <b>Param 2 Embedding</b> by BharatGen, one call per new question.
