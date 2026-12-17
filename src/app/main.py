@@ -16,6 +16,7 @@ from app import param2
 from app.search import Engine
 
 WEB = Path("src/web")
+NEXT = Path("web/out")  # the Next.js frontend, after `npm run build` in web/
 engine = Engine()
 app = FastAPI(title="KisanSaar")
 
@@ -33,6 +34,9 @@ def radar(q: str = Query(..., max_length=500)) -> JSONResponse:
 @app.get("/api/meta")
 def meta() -> dict:
     examples = json.loads((WEB / "examples.json").read_text(encoding="utf-8"))
+    examples["more"] = [
+        q for f in ("more_questions.json", "extra_questions.json") for q in json.loads((WEB / f).read_text("utf-8"))
+    ]
     return {
         "rows": len(engine.df),
         "states": sorted(s for s in engine.df["state"].unique() if s),
@@ -43,9 +47,14 @@ def meta() -> dict:
     }
 
 
-@app.get("/")
-def index() -> FileResponse:
-    return FileResponse(WEB / "index.html")
+if NEXT.is_dir():
+    # Serve the Next.js build; its /api calls reach the routes above, so any question is answered live.
+    app.mount("/", StaticFiles(directory=NEXT, html=True), name="web")
+else:
+    # Fallback: the original single-page app, no Node build needed.
 
+    @app.get("/")
+    def index() -> FileResponse:
+        return FileResponse(WEB / "index.html")
 
-app.mount("/static", StaticFiles(directory=WEB), name="static")
+    app.mount("/static", StaticFiles(directory=WEB), name="static")
