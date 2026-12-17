@@ -129,7 +129,7 @@
     <div class="arrow">→</div>
     <div class="card"><b class="big">0</b><p>model calls for grouping, language, safety and radar: plain maths and rules.</p></div>
   </div>
-  <p class="lead" style="font-size:20px;margin-top:30px">Stack: Python (FastAPI, NumPy) engine · Next.js + Tailwind frontend on Vercel · every model call in one function, listed in a public registry (docs/MODEL_CALLS.md). 17 ms per search after the query vector.</p>
+  <p class="lead" style="font-size:20px;margin-top:30px"><b style="color:#1a3520">Built to outlast the event.</b> Param 2 runs through BharatGen's API <i>or</i> from its open weights on an ordinary laptop, and both give the same vectors (cosine 1.000 on 100 test texts). No API key needed to run it. Every model call sits in one function, listed in docs/MODEL_CALLS.md. About 20 ms per search after the query vector.</p>
   <span class="n">6</span>
 </section>
 
@@ -145,7 +145,8 @@
     <div class="row"><p class="t">Hand-written questions<small>54 questions, 9 languages</small></p>
       <div><div class="bar"><span class="l">Param 2</span><i class="p2" style="width:474px"></i><b>59%</b></div><div class="bar"><span class="l">BM25</span><i class="bm" style="width:430px"></i><b>54%</b></div></div></div>
   </div>
-  <p class="lead" style="font-size:19px;margin-top:28px">Biggest gains: Marathi 52% vs 35%, Hindi 53% vs 41%, Punjabi 54% vs 43% (cross-lingual). Hindi hand-written questions: 100% vs 50%.</p>
+  <p class="lead" style="font-size:21px;margin-top:26px;color:#1a3520"><b>And what the farmer actually reads:</b> we graded the answer shown for each of the 54 questions. <b>29 correct, 12 partly right, 13 wrong</b>, so 3 in 4 are useful. Every grade is in the repo.</p>
+  <p class="lead" style="font-size:18px;margin-top:10px">Biggest gains: Marathi 52% vs 35%, Hindi 53% vs 41%, Punjabi 54% vs 43% (cross-lingual). Hindi hand-written questions: 100% vs 50%.</p>
   <span class="n">7</span>
 </section>
 
@@ -157,6 +158,7 @@
     <li><b>Telugu and Bengali</b> trail keywords (46% vs 50%, 31% vs 35%): few KCC answers exist in them to anchor the search.</li>
     <li><b>Hindi typed in English letters</b> matches by sound (“dhan” → rice storage). Devanagari Hindi works far better.</li>
     <li><b>Old advice can name banned pesticides.</b> We flag Phorate, Endosulfan, Monocrotophos and others, and prefer a clean answer.</li>
+    <li><b>Junk in the log, cleaned without a model.</b> Calls that matched everything were non-answers (“Given necessary information”) or a “thank you for calling” line copied onto 767 calls. Text rules now hide 4,000+ of them; search scores unchanged.</li>
     <li><b>Tried and rejected:</b> a Param 2 + BM25 hybrid gained under 2 points. Not worth a second index.</li>
   </ul>
   <span class="n">8</span>
@@ -171,7 +173,8 @@
     <div class="card" style="background:#2f5e35;border-color:#3a7340"><h3 style="color:#fff">KCC advisors</h3><p style="color:#e1eedc">Consistent consensus answers in the right language, ready to read out.</p></div>
     <div class="card" style="background:#2f5e35;border-color:#3a7340"><h3 style="color:#fff">Officials</h3><p style="color:#e1eedc">A pest radar from calls farmers already make, at zero extra cost.</p></div>
   </div>
-  <p class="lead" style="margin-top:46px;font-size:21px">Try it: <b style="color:#fff">kisan-saar.vercel.app</b> &nbsp;·&nbsp; Code, evaluation, model-call registry: <b style="color:#fff">github.com/aryankalra404/kisan-saar</b></p>
+  <p class="lead" style="margin-top:34px;font-size:20px"><b style="color:#fff">Next:</b> WhatsApp and voice for farmers who don't type · a live KCC feed so the radar warns district officers early · offline on low-cost phones with Param 2's smaller vectors.</p>
+  <p class="lead" style="margin-top:22px;font-size:21px;max-width:1120px;white-space:nowrap">Try it: <b style="color:#fff">kisan-saar.vercel.app</b> &nbsp;·&nbsp; Code, evaluation, model-call registry: <b style="color:#fff">github.com/aryankalra404/kisan-saar</b></p>
   <span class="n">9</span>
 </section>
 
